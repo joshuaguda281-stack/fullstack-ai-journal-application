@@ -924,3 +924,10 @@ Commit 00000490 1781 keys in 38ms 36µs 800ns
 FAM | META SEQ | SST SEQ         | RANGE
   0 | 00000489 | 00000488 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, fresh, 38 bytes, 1 entries, 0 tombstones)
   1 | 00000490 | 00000487 SST    | [==================================================================================================] | 000e2b93d1d09484-ffecffedabe503a1 (0 MiB, fresh, 293746 bytes, 1780 entries, 0 tombstones)
+Time 2027-01-01T12:16:13.4995207Z
+Commit 00000498 9009 keys in 56ms 436µs 700ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000495 | 00000494 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, fresh, 38 bytes, 1 entries, 0 tombstones)
+  1 | 00000496 | 00000493 SST    | [==================================================================================================] | 000ac03f0a975beb-fff55bc783a5a3d3 (1 MiB, fresh, 1221806 bytes, 4694 entries, 0 tombstones)
+  3 | 00000497 | 00000491 SST    | [==================================================================================================] | 000c57fa39d8419a-ffc8024c83f9c2bc (0 MiB, fresh, 18641 bytes, 1546 entries, 0 tombstones)
+  2 | 00000498 | 00000492 SST    | [==================================================================================================] | 000ac03f0a975beb-fff8b828b07a18d7 (1 MiB, fresh, 1443881 bytes, 2768 entries, 0 tombstones)

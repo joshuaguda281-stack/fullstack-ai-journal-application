@@ -5,6 +5,7 @@
   "/api/auth/logout/route": "app/api/auth/logout/route.js",
   "/api/auth/me/route": "app/api/auth/me/route.js",
   "/api/auth/register/route": "app/api/auth/register/route.js",
+  "/api/books/read/route": "app/api/books/read/route.js",
   "/api/books/route": "app/api/books/route.js",
   "/api/bootstrap/route": "app/api/bootstrap/route.js",
   "/api/entries/route": "app/api/entries/route.js",
