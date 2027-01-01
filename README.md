@@ -18,20 +18,13 @@ Memora is a responsive, full-stack personal journal built with Next.js, PostgreS
 - Email/password accounts with private, per-account journals, plans, settings, and shelves
 - JSON data export and persistent PostgreSQL storage
 
-## Accounts and administrator
+## Accounts and privacy
 
-Set `ADMIN_EMAIL` to the email address that should receive administrator privileges when its account is created:
+Visitors can explore and use the app as guests. Guest journals, plans, settings, conversations, and saved books stay in that browser's private guest space for up to 30 days. Creating an account adopts the guest space; signing into an existing account merges guest activity into that account. Users choose an email and password (minimum 12 characters). Passwords are stored as scrypt hashes and session cookies are HTTP-only. Email verification and password-reset emails are not configured.
 
-```env
-ADMIN_EMAIL=admin@example.com
-ADMIN_SETUP_TOKEN=replace-with-a-random-secret-at-least-32-characters-long
-```
+Registered accounts keep their journal, plans, locations, conversations, settings, and bookshelf isolated from other users. Configure HTTPS in production so session cookies are marked secure. Catalog management is restricted to privately provisioned trusted accounts; standard signup cannot grant elevated access.
 
-Create that account through the app's sign-up screen using the matching email and setup code. Both values are required; administrator status is assigned on registration and is not granted by a client-side setting. Keep the setup token secret and remove it from the deployment environment after creating the administrator. Users choose their own email and password (minimum 12 characters). Session cookies are HTTP-only and account passwords are stored as scrypt hashes. Email is the account identifier; this credentials flow does not send verification or password-reset emails.
-
-The first administrator account also adopts any data created by the original single-user version of the app. All new journal pages, plans, locations, conversations, settings, and saved books are scoped to their signed-in owner. Configure HTTPS in production so session cookies are marked secure.
-
-Administrators can add a title, source/rights record, and authorized reading or PDF URL to the shared catalog. Add only public-domain or openly licensed works, or material you have permission to distribute. The app links to the source; it does not copy or bypass access controls for copyrighted books.
+Curated catalog additions must be public-domain or openly licensed works, or material you have permission to distribute. The app links to the authorized source; it does not copy or bypass access controls for copyrighted books.
 
 ## Library sources
 

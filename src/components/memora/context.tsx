@@ -30,13 +30,13 @@ type AppSettings = {
   mapDefault: string;
 };
 
-export type AccountUser = { id: number; email: string; isAdmin: boolean };
+export type AccountUser = { id: number; email: string; isAdmin: boolean; isGuest: boolean };
 export type ConversationMessage = Pick<AiMessage, "id" | "role" | "content" | "createdAt">;
 
 type MemoraContextValue = {
   user: AccountUser | null;
   authLoading: boolean;
-  authenticate: (mode: "login" | "register", email: string, password: string, adminToken?: string) => Promise<void>;
+  authenticate: (mode: "login" | "register", email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   view: View;
   setView: (view: View) => void;
@@ -137,7 +137,7 @@ export function MemoraProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    void request<{ user: AccountUser | null }>("/api/auth/me")
+    void request<{ user: AccountUser }>("/api/auth/me")
       .then(async (result) => {
         if (!active) return;
         setUser(result.user);
@@ -154,10 +154,10 @@ export function MemoraProvider({ children }: { children: ReactNode }) {
     return () => { active = false; };
   }, [refresh, toast]);
 
-  const authenticate = useCallback(async (mode: "login" | "register", email: string, password: string, adminToken = "") => {
+  const authenticate = useCallback(async (mode: "login" | "register", email: string, password: string) => {
     const result = await request<{ user: AccountUser }>(`/api/auth/${mode}`, {
       method: "POST",
-      body: JSON.stringify({ email, password, adminToken }),
+      body: JSON.stringify({ email, password }),
     });
     setLoading(true);
     setEntries([]);
@@ -173,7 +173,7 @@ export function MemoraProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await request("/api/auth/logout", { method: "POST" });
-    setUser(null);
+    const result = await request<{ user: AccountUser }>("/api/auth/me");
     setEntries([]);
     setSubjects([]);
     setEvents([]);
@@ -181,8 +181,10 @@ export function MemoraProvider({ children }: { children: ReactNode }) {
     setPlaces([]);
     setMessages([]);
     setSettings({ displayName: "Friend", dailyWordGoal: 250, aiEnabled: true, mapDefault: "" });
-    setLoading(false);
-  }, []);
+    setUser(result.user);
+    setLoading(true);
+    await refresh();
+  }, [refresh]);
 
   const setView = useCallback((next: View) => {
     setViewState(next);

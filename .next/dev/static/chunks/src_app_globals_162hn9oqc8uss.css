@@ -4953,6 +4953,246 @@ kbd {
   }
 }
 
+.account-gate {
+  background: #f6f5f0;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+  display: grid;
+}
+
+.account-card {
+  width: min(100%, 440px);
+  padding: 32px;
+}
+
+.account-brand {
+  color: #294c3d;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 32px;
+  display: flex;
+}
+
+.account-brand > span:last-child {
+  gap: 2px;
+  display: grid;
+}
+
+.account-brand strong {
+  font: 600 18px Georgia, serif;
+}
+
+.account-brand small {
+  color: #89948d;
+  font-size: 11px;
+}
+
+.account-card h1 {
+  color: #31483d;
+  margin: 8px 0;
+  font: 400 30px / 1.2 Georgia, serif;
+}
+
+.account-card .page-subtitle {
+  margin: 0 0 22px;
+}
+
+.account-form {
+  gap: 15px;
+  display: grid;
+}
+
+.account-form > .button {
+  width: 100%;
+  margin-top: 5px;
+}
+
+.account-error {
+  color: #a53d36;
+  margin: 0;
+  font-size: 13px;
+}
+
+.account-switch {
+  color: #426a57;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  margin: 20px auto 0;
+  font-size: 12px;
+  display: block;
+}
+
+.sign-out-button {
+  color: #77837a;
+  cursor: pointer;
+  background: none;
+  border: 1px solid #e3e5de;
+  border-radius: 9px;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 9px;
+  font-size: 11px;
+  display: flex;
+}
+
+.guest-account-card {
+  background: #f2f5ee;
+  border: 1px solid #dfe6dc;
+  border-radius: 12px;
+  gap: 9px;
+  padding: 13px;
+  display: grid;
+}
+
+.guest-account-card strong {
+  color: #3e5548;
+  font: 500 13px Georgia, serif;
+}
+
+.guest-account-card small {
+  color: #7d897f;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.guest-create-button {
+  color: #fff;
+  cursor: pointer;
+  background: #315746;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.guest-signin-button {
+  color: #547764;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  font-size: 10px;
+}
+
+.utility-account {
+  color: #426a57;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.account-dialog-form {
+  justify-content: center;
+  display: flex;
+}
+
+.account-dialog-form .account-card {
+  width: min(100%, 440px);
+}
+
+.library-header-actions {
+  align-items: center;
+  gap: 9px;
+  display: flex;
+}
+
+.admin-book-panel {
+  gap: 18px;
+  display: grid;
+}
+
+.admin-book-panel h2 {
+  color: #31483d;
+  margin: 5px 0;
+  font: 400 23px Georgia, serif;
+}
+
+.admin-book-panel > div:first-child > p:last-child {
+  color: #77837a;
+  max-width: 720px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.admin-book-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px;
+  display: grid;
+}
+
+.admin-book-form > .button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.admin-book-list {
+  gap: 8px;
+  display: grid;
+}
+
+.admin-book-list > div {
+  border-top: 1px solid #e8e8e1;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  display: flex;
+}
+
+.admin-book-list span {
+  gap: 4px;
+  min-width: 0;
+  display: grid;
+}
+
+.admin-book-list strong {
+  color: #3e4f45;
+  font-size: 12px;
+}
+
+.admin-book-list small {
+  color: #89948d;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  overflow: hidden;
+}
+
+.admin-book-list button {
+  color: #a55349;
+  cursor: pointer;
+  background: #f8ece9;
+  border: 0;
+  border-radius: 8px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  display: grid;
+}
+
+@media (max-width: 640px) {
+  .account-card {
+    padding: 24px;
+  }
+
+  .admin-book-form {
+    grid-template-columns: 1fr;
+  }
+
+  .library-header-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 @media print {
   .sidebar, .mobile-header, .mobile-bottom-nav, .page-header .button, .editor-toolbar, .journal-sidebar, .ai-writing-actions, .entry-bottom-meta {
     display: none !important;

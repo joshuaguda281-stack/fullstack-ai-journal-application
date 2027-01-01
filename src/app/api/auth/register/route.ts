@@ -1,9 +1,7 @@
-import { isNull, sql } from "drizzle-orm";
-import { createHash, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { aiMessages, appSettings, entries, events, places, savedBooks, subjects, users } from "@/db/schema";
-import { createSession, hashPassword, SESSION_COOKIE, SESSION_DURATION_SECONDS } from "@/lib/auth";
+import { users } from "@/db/schema";
+import { getCurrentUser, hashPassword, createSession, setSessionCookie } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -19,59 +17,49 @@ export async function POST(request: Request) {
       return Response.json({ error: "Use a password between 12 and 1,024 characters." }, { status: 400 });
     }
 
-    const isAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase() === email;
-    let role = "user";
-    if (isAdminEmail) {
-      const setupToken = process.env.ADMIN_SETUP_TOKEN || "";
-      const providedToken = String(body.adminToken || "");
-      if (setupToken.length < 32) {
-        return Response.json({ error: "Administrator setup is not configured securely. Ask the site owner to configure it." }, { status: 503 });
-      }
-      const expectedHash = createHash("sha256").update(setupToken).digest();
-      const providedHash = createHash("sha256").update(providedToken).digest();
-      if (!timingSafeEqual(expectedHash, providedHash)) {
-        return Response.json({ error: "The administrator setup code is incorrect." }, { status: 403 });
-      }
-      role = "admin";
+    const currentUser = await getCurrentUser();
+    if (currentUser && currentUser.role !== "guest") {
+      return Response.json({ error: "Sign out before creating another account." }, { status: 409 });
     }
-    const user = await db.transaction(async (tx) => {
-      const [created] = await tx.insert(users).values({
-        email,
-        passwordHash: await hashPassword(password),
-        role,
-      }).onConflictDoNothing({ target: users.email }).returning({
-        id: users.id,
-        email: users.email,
-        role: users.role,
+    const passwordHash = await hashPassword(password);
+    let account: { id: number; email: string; role: string } | null;
+    try {
+      account = await db.transaction(async (tx) => {
+        if (currentUser) {
+          const [converted] = await tx.update(users).set({
+            email,
+            passwordHash,
+            role: "user",
+          }).where(and(eq(users.id, currentUser.id), eq(users.role, "guest"))).returning({
+            id: users.id,
+            email: users.email,
+            role: users.role,
+          });
+          return converted || null;
+        }
+        const [created] = await tx.insert(users).values({
+          email,
+          passwordHash,
+          role: "user",
+        }).onConflictDoNothing({ target: users.email }).returning({
+          id: users.id,
+          email: users.email,
+          role: users.role,
+        });
+        return created || null;
       });
-      if (!created) return null;
-
-      if (role === "admin") {
-        await tx.update(entries).set({ userId: created.id }).where(isNull(entries.userId));
-        await tx.update(subjects).set({ userId: created.id }).where(isNull(subjects.userId));
-        await tx.update(events).set({ userId: created.id }).where(isNull(events.userId));
-        await tx.update(savedBooks).set({ userId: created.id }).where(isNull(savedBooks.userId));
-        await tx.update(places).set({ userId: created.id }).where(isNull(places.userId));
-        await tx.update(aiMessages).set({ userId: created.id }).where(isNull(aiMessages.userId));
-        await tx.update(appSettings).set({
-          userId: created.id,
-          key: sql`${created.id}::text || ':' || ${appSettings.key}`,
-        }).where(isNull(appSettings.userId));
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") {
+        return Response.json({ error: "An account with that email already exists." }, { status: 409 });
       }
-      return created;
-    });
-    if (!user) return Response.json({ error: "An account with that email already exists." }, { status: 409 });
+      throw error;
+    }
+    if (!account) return Response.json({ error: "An account with that email already exists." }, { status: 409 });
 
-    const session = await createSession(user.id);
-    (await cookies()).set(SESSION_COOKIE, session.token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: SESSION_DURATION_SECONDS,
-      expires: session.expiresAt,
-    });
-    return Response.json({ user: { id: user.id, email: user.email, isAdmin: user.role === "admin" } }, { status: 201 });
+    if (!currentUser) await setSessionCookie(await createSession(account.id));
+    return Response.json({
+      user: { id: account.id, email: account.email, isAdmin: false, isGuest: false },
+    }, { status: 201 });
   } catch (error) {
     console.error("Account registration failed", error);
     return Response.json({ error: "Could not create your account." }, { status: 500 });

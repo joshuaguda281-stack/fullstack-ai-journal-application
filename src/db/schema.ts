@@ -28,6 +28,12 @@ export const sessions = pgTable("sessions", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const authLoginAttempts = pgTable("auth_login_attempts", {
+  key: varchar("key", { length: 64 }).primaryKey(),
+  attempts: integer("attempts").notNull().default(0),
+  windowStartedAt: timestamp("window_started_at").notNull().defaultNow(),
+});
+
 export const adminBooks = pgTable("admin_books", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),

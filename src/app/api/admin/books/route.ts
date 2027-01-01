@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { adminBooks } from "@/db/schema";
-import { forbidden, getCurrentUser, unauthorized } from "@/lib/auth";
+import { forbidden, getCurrentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -16,15 +16,13 @@ function isHttpsUrl(value: unknown): value is string {
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user) return unauthorized();
-  if (user.role !== "admin") return forbidden();
+  if (!user || user.role !== "admin") return forbidden();
   return Response.json(await db.select().from(adminBooks).orderBy(desc(adminBooks.createdAt)));
 }
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user) return unauthorized();
-  if (user.role !== "admin") return forbidden();
+  if (!user || user.role !== "admin") return forbidden();
   try {
     const body = await request.json();
     const title = String(body.title || "").trim();
@@ -57,8 +55,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   const user = await getCurrentUser();
-  if (!user) return unauthorized();
-  if (user.role !== "admin") return forbidden();
+  if (!user || user.role !== "admin") return forbidden();
   const id = Number(new URL(request.url).searchParams.get("id"));
   if (!Number.isInteger(id) || id < 1) return Response.json({ error: "A valid book id is required." }, { status: 400 });
   await db.delete(adminBooks).where(eq(adminBooks.id, id));

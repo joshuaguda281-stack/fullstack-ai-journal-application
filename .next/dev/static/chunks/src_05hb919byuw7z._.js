@@ -3,6 +3,8 @@
 "use strict";
 
 __turbopack_context__.s([
+    "AccountDialog",
+    ()=>AccountDialog,
     "AccountGate",
     ()=>AccountGate
 ]);
@@ -21,7 +23,7 @@ var _s = __turbopack_context__.k.signature(), _s1 = __turbopack_context__.k.sign
 ;
 function AccountGate() {
     _s();
-    const { user, authLoading } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$context$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useMemora"])();
+    const { authLoading } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$context$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useMemora"])();
     if (authLoading) {
         return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
             className: "account-gate",
@@ -61,26 +63,47 @@ function AccountGate() {
             columnNumber: 12
         }, this);
     }
-    return user ? null : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(AccountForm, {}, void 0, false, {
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(AccountForm, {}, void 0, false, {
         fileName: "[project]/src/components/memora/auth.tsx",
         lineNumber: 13,
-        columnNumber: 24
+        columnNumber: 10
     }, this);
 }
-_s(AccountGate, "zv+hZ8IS+h2tqlOCubhVE3anxsI=", false, function() {
+_s(AccountGate, "36lxSXSslWRthV+uIKBQNBgxB64=", false, function() {
     return [
         __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$context$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useMemora"]
     ];
 });
 _c = AccountGate;
-function AccountForm() {
+function AccountDialog({ open, onClose, initialMode }) {
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Modal"], {
+        open: open,
+        onClose: onClose,
+        title: initialMode === "register" ? "Keep your Memora space" : "Sign in to Memora",
+        description: initialMode === "register" ? "Create an account to keep your guest activity private and available across sessions." : "Your guest activity will be added to your account when you sign in.",
+        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(AccountForm, {
+            initialMode: initialMode,
+            embedded: true,
+            onComplete: onClose
+        }, void 0, false, {
+            fileName: "[project]/src/components/memora/auth.tsx",
+            lineNumber: 27,
+            columnNumber: 5
+        }, this)
+    }, void 0, false, {
+        fileName: "[project]/src/components/memora/auth.tsx",
+        lineNumber: 21,
+        columnNumber: 10
+    }, this);
+}
+_c1 = AccountDialog;
+function AccountForm({ initialMode = "register", embedded = false, onComplete }) {
     _s1();
     const { authenticate } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$context$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useMemora"])();
-    const [mode, setMode] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("register");
+    const [mode, setMode] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(initialMode);
     const [email, setEmail] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
     const [password, setPassword] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
     const [confirmPassword, setConfirmPassword] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
-    const [adminToken, setAdminToken] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
     const [error, setError] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
     const [submitting, setSubmitting] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     async function submit(event) {
@@ -92,20 +115,20 @@ function AccountForm() {
         }
         setSubmitting(true);
         try {
-            await authenticate(mode, email, password, adminToken);
-            setAdminToken("");
+            await authenticate(mode, email, password);
+            onComplete?.();
         } catch (reason) {
             setError(reason instanceof Error ? reason.message : "Could not access your account.");
         } finally{
             setSubmitting(false);
         }
     }
-    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
-        className: "account-gate",
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: embedded ? "account-dialog-form" : "account-gate",
         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Card"], {
             className: "account-card",
             children: [
-                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                !embedded && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                     className: "account-brand",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -114,13 +137,13 @@ function AccountForm() {
                                 size: 22
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/auth.tsx",
-                                lineNumber: 46,
-                                columnNumber: 67
+                                lineNumber: 64,
+                                columnNumber: 81
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/auth.tsx",
-                            lineNumber: 46,
-                            columnNumber: 38
+                            lineNumber: 64,
+                            columnNumber: 52
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                             children: [
@@ -128,49 +151,49 @@ function AccountForm() {
                                     children: "Memora"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/auth.tsx",
-                                    lineNumber: 46,
-                                    columnNumber: 101
+                                    lineNumber: 64,
+                                    columnNumber: 115
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                     children: "Your inner world, organized"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/auth.tsx",
-                                    lineNumber: 46,
-                                    columnNumber: 124
+                                    lineNumber: 64,
+                                    columnNumber: 138
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/memora/auth.tsx",
-                            lineNumber: 46,
-                            columnNumber: 95
+                            lineNumber: 64,
+                            columnNumber: 109
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/memora/auth.tsx",
-                    lineNumber: 46,
-                    columnNumber: 7
+                    lineNumber: 64,
+                    columnNumber: 21
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                     className: "eyebrow",
                     children: mode === "register" ? "A space of your own" : "Welcome back"
                 }, void 0, false, {
                     fileName: "[project]/src/components/memora/auth.tsx",
-                    lineNumber: 47,
+                    lineNumber: 65,
                     columnNumber: 7
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
                     children: mode === "register" ? "Create your account" : "Sign in to Memora"
                 }, void 0, false, {
                     fileName: "[project]/src/components/memora/auth.tsx",
-                    lineNumber: 48,
+                    lineNumber: 66,
                     columnNumber: 7
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                     className: "page-subtitle",
-                    children: "Your journal, plans, and reading shelf stay private to your account."
+                    children: mode === "register" ? "Your guest journal, plans, and saved books will move into your private account." : "Your account activity stays private to you."
                 }, void 0, false, {
                     fileName: "[project]/src/components/memora/auth.tsx",
-                    lineNumber: 49,
+                    lineNumber: 67,
                     columnNumber: 7
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -188,12 +211,12 @@ function AccountForm() {
                                 onChange: (event)=>setEmail(event.target.value)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/auth.tsx",
-                                lineNumber: 51,
+                                lineNumber: 69,
                                 columnNumber: 38
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/auth.tsx",
-                            lineNumber: 51,
+                            lineNumber: 69,
                             columnNumber: 9
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Field"], {
@@ -209,12 +232,12 @@ function AccountForm() {
                                 onChange: (event)=>setPassword(event.target.value)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/auth.tsx",
-                                lineNumber: 52,
+                                lineNumber: 70,
                                 columnNumber: 99
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/auth.tsx",
-                            lineNumber: 52,
+                            lineNumber: 70,
                             columnNumber: 9
                         }, this),
                         mode === "register" && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Field"], {
@@ -229,29 +252,12 @@ function AccountForm() {
                                 onChange: (event)=>setConfirmPassword(event.target.value)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/auth.tsx",
-                                lineNumber: 53,
+                                lineNumber: 71,
                                 columnNumber: 65
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/auth.tsx",
-                            lineNumber: 53,
-                            columnNumber: 33
-                        }, this),
-                        mode === "register" && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Field"], {
-                            label: "Administrator setup code (designated admin only)",
-                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Input"], {
-                                type: "password",
-                                autoComplete: "off",
-                                value: adminToken,
-                                onChange: (event)=>setAdminToken(event.target.value)
-                            }, void 0, false, {
-                                fileName: "[project]/src/components/memora/auth.tsx",
-                                lineNumber: 54,
-                                columnNumber: 97
-                            }, this)
-                        }, void 0, false, {
-                            fileName: "[project]/src/components/memora/auth.tsx",
-                            lineNumber: 54,
+                            lineNumber: 71,
                             columnNumber: 33
                         }, this),
                         error && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -260,7 +266,7 @@ function AccountForm() {
                             children: error
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/auth.tsx",
-                            lineNumber: 55,
+                            lineNumber: 72,
                             columnNumber: 19
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -271,7 +277,7 @@ function AccountForm() {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/auth.tsx",
-                                    lineNumber: 56,
+                                    lineNumber: 73,
                                     columnNumber: 53
                                 }, this),
                                 " ",
@@ -279,13 +285,13 @@ function AccountForm() {
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/memora/auth.tsx",
-                            lineNumber: 56,
+                            lineNumber: 73,
                             columnNumber: 9
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/memora/auth.tsx",
-                    lineNumber: 50,
+                    lineNumber: 68,
                     columnNumber: 7
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -297,30 +303,31 @@ function AccountForm() {
                     children: mode === "register" ? "Already have an account? Sign in" : "New to Memora? Create an account"
                 }, void 0, false, {
                     fileName: "[project]/src/components/memora/auth.tsx",
-                    lineNumber: 58,
+                    lineNumber: 75,
                     columnNumber: 7
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/memora/auth.tsx",
-            lineNumber: 45,
+            lineNumber: 63,
             columnNumber: 5
         }, this)
     }, void 0, false, {
         fileName: "[project]/src/components/memora/auth.tsx",
-        lineNumber: 44,
+        lineNumber: 62,
         columnNumber: 10
     }, this);
 }
-_s1(AccountForm, "5jZotx60l1A6GhfF4Mb4rYotfx8=", false, function() {
+_s1(AccountForm, "HIXb/mK7rlRaFVXP31tWrfUsD38=", false, function() {
     return [
         __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$context$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useMemora"]
     ];
 });
-_c1 = AccountForm;
-var _c, _c1;
+_c2 = AccountForm;
+var _c, _c1, _c2;
 __turbopack_context__.k.register(_c, "AccountGate");
-__turbopack_context__.k.register(_c1, "AccountForm");
+__turbopack_context__.k.register(_c1, "AccountDialog");
+__turbopack_context__.k.register(_c2, "AccountForm");
 if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelpers !== null) {
     __turbopack_context__.k.registerExports(__turbopack_context__.m, globalThis.$RefreshHelpers$);
 }
@@ -2497,13 +2504,12 @@ function MemoraProvider({ children }) {
         toast
     ]);
     const authenticate = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useCallback"])({
-        "MemoraProvider.useCallback[authenticate]": async (mode, email, password, adminToken = "")=>{
+        "MemoraProvider.useCallback[authenticate]": async (mode, email, password)=>{
             const result = await request(`/api/auth/${mode}`, {
                 method: "POST",
                 body: JSON.stringify({
                     email,
-                    password,
-                    adminToken
+                    password
                 })
             });
             setLoading(true);
@@ -2530,7 +2536,7 @@ function MemoraProvider({ children }) {
             await request("/api/auth/logout", {
                 method: "POST"
             });
-            setUser(null);
+            const result = await request("/api/auth/me");
             setEntries([]);
             setSubjects([]);
             setEvents([]);
@@ -2543,9 +2549,13 @@ function MemoraProvider({ children }) {
                 aiEnabled: true,
                 mapDefault: ""
             });
-            setLoading(false);
+            setUser(result.user);
+            setLoading(true);
+            await refresh();
         }
-    }["MemoraProvider.useCallback[signOut]"], []);
+    }["MemoraProvider.useCallback[signOut]"], [
+        refresh
+    ]);
     const setView = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useCallback"])({
         "MemoraProvider.useCallback[setView]": (next)=>{
             setViewState(next);
@@ -2956,13 +2966,13 @@ function MemoraProvider({ children }) {
                 children: toastState.message
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/context.tsx",
-                lineNumber: 355,
+                lineNumber: 357,
                 columnNumber: 20
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/memora/context.tsx",
-        lineNumber: 354,
+        lineNumber: 356,
         columnNumber: 10
     }, this);
 }
@@ -9629,6 +9639,8 @@ function Shell() {
     _s();
     const { view, setView, settings, streak, loading, openNewEntry, user, signOut, toast } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$context$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useMemora"])();
     const [menuOpen, setMenuOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [accountOpen, setAccountOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [accountMode, setAccountMode] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("register");
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "Shell.useEffect": ()=>{
             const openSettings = {
@@ -9646,6 +9658,11 @@ function Shell() {
         setView(next);
         setMenuOpen(false);
     }
+    function openAccount(mode) {
+        setAccountMode(mode);
+        setAccountOpen(true);
+        setMenuOpen(false);
+    }
     function NavButton({ item }) {
         const Icon = item.icon;
         return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -9656,31 +9673,31 @@ function Shell() {
                     size: 19
                 }, void 0, false, {
                     fileName: "[project]/src/components/memora/shell.tsx",
-                    lineNumber: 46,
+                    lineNumber: 54,
                     columnNumber: 111
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                     children: item.label
                 }, void 0, false, {
                     fileName: "[project]/src/components/memora/shell.tsx",
-                    lineNumber: 46,
+                    lineNumber: 54,
                     columnNumber: 129
                 }, this),
                 item.id === "companion" && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                     children: "AI"
                 }, void 0, false, {
                     fileName: "[project]/src/components/memora/shell.tsx",
-                    lineNumber: 46,
+                    lineNumber: 54,
                     columnNumber: 182
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/memora/shell.tsx",
-            lineNumber: 46,
+            lineNumber: 54,
             columnNumber: 12
         }, this);
     }
-    const initials = settings.displayName.split(" ").map((word)=>word[0]).join("").slice(0, 2).toUpperCase() || "ME";
+    const initials = user?.isGuest ? "G" : settings.displayName.split(" ").map((word)=>word[0]).join("").slice(0, 2).toUpperCase() || "ME";
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: "app-shell",
         children: [
@@ -9700,12 +9717,12 @@ function Shell() {
                                             size: 22
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/memora/shell.tsx",
-                                            lineNumber: 53,
+                                            lineNumber: 61,
                                             columnNumber: 125
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 53,
+                                        lineNumber: 61,
                                         columnNumber: 96
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -9714,26 +9731,26 @@ function Shell() {
                                                 children: "Memora"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                                lineNumber: 53,
+                                                lineNumber: 61,
                                                 columnNumber: 159
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                                 children: "Your inner world, organized"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                                lineNumber: 53,
+                                                lineNumber: 61,
                                                 columnNumber: 182
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 53,
+                                        lineNumber: 61,
                                         columnNumber: 153
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 53,
+                                lineNumber: 61,
                                 columnNumber: 36
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -9744,18 +9761,18 @@ function Shell() {
                                     size: 21
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/shell.tsx",
-                                    lineNumber: 53,
+                                    lineNumber: 61,
                                     columnNumber: 333
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 53,
+                                lineNumber: 61,
                                 columnNumber: 240
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/shell.tsx",
-                        lineNumber: 53,
+                        lineNumber: 61,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("nav", {
@@ -9766,14 +9783,14 @@ function Shell() {
                                 children: "Your space"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 54,
+                                lineNumber: 62,
                                 columnNumber: 36
                             }, this),
                             NAV.map((item)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(NavButton, {
                                     item: item
                                 }, item.id, false, {
                                     fileName: "[project]/src/components/memora/shell.tsx",
-                                    lineNumber: 54,
+                                    lineNumber: 62,
                                     columnNumber: 94
                                 }, this)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -9781,20 +9798,20 @@ function Shell() {
                                 children: "Discover & reflect"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 54,
+                                lineNumber: 62,
                                 columnNumber: 135
                             }, this),
                             DISCOVER_NAV.map((item)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(NavButton, {
                                     item: item
                                 }, item.id, false, {
                                     fileName: "[project]/src/components/memora/shell.tsx",
-                                    lineNumber: 54,
+                                    lineNumber: 62,
                                     columnNumber: 225
                                 }, this))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/shell.tsx",
-                        lineNumber: 54,
+                        lineNumber: 62,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -9810,12 +9827,12 @@ function Shell() {
                                             fill: "currentColor"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/memora/shell.tsx",
-                                            lineNumber: 56,
+                                            lineNumber: 64,
                                             columnNumber: 73
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 56,
+                                        lineNumber: 64,
                                         columnNumber: 41
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -9827,105 +9844,153 @@ function Shell() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                                lineNumber: 56,
+                                                lineNumber: 64,
                                                 columnNumber: 124
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                                 children: streak.current ? "Your ritual is growing" : "Start with one page today"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                                lineNumber: 56,
+                                                lineNumber: 64,
                                                 columnNumber: 168
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 56,
+                                        lineNumber: 64,
                                         columnNumber: 119
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 56,
+                                lineNumber: 64,
                                 columnNumber: 9
                             }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                className: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$utils$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["cn"])("profile-button", view === "settings" && "active"),
-                                onClick: ()=>navigate("settings"),
+                            user?.isGuest ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "guest-account-card",
                                 children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "avatar",
-                                        children: initials
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
+                                        children: "Exploring as a guest"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 57,
-                                        columnNumber: 120
+                                        lineNumber: 66,
+                                        columnNumber: 11
                                     }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        children: [
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
-                                                children: settings.displayName
-                                            }, void 0, false, {
-                                                fileName: "[project]/src/components/memora/shell.tsx",
-                                                lineNumber: 57,
-                                                columnNumber: 168
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
-                                                children: user?.email
-                                            }, void 0, false, {
-                                                fileName: "[project]/src/components/memora/shell.tsx",
-                                                lineNumber: 57,
-                                                columnNumber: 207
-                                            }, this)
-                                        ]
-                                    }, void 0, true, {
-                                        fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 57,
-                                        columnNumber: 162
-                                    }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$settings$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Settings$3e$__["Settings"], {
-                                        size: 16
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
+                                        children: "Your work stays private on this device for 30 days. Create an account to keep it with you."
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 57,
-                                        columnNumber: 242
+                                        lineNumber: 67,
+                                        columnNumber: 11
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        className: "guest-create-button",
+                                        onClick: ()=>openAccount("register"),
+                                        children: "Create account to save"
+                                    }, void 0, false, {
+                                        fileName: "[project]/src/components/memora/shell.tsx",
+                                        lineNumber: 68,
+                                        columnNumber: 11
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        className: "guest-signin-button",
+                                        onClick: ()=>openAccount("login"),
+                                        children: "Already have an account? Sign in"
+                                    }, void 0, false, {
+                                        fileName: "[project]/src/components/memora/shell.tsx",
+                                        lineNumber: 69,
+                                        columnNumber: 11
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 57,
-                                columnNumber: 9
-                            }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                className: "sign-out-button",
-                                onClick: ()=>{
-                                    void signOut().catch(()=>toast("Could not sign out. Please try again.", "error"));
-                                },
+                                lineNumber: 65,
+                                columnNumber: 26
+                            }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
                                 children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$log$2d$out$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__LogOut$3e$__["LogOut"], {
-                                        size: 15
-                                    }, void 0, false, {
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        className: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$utils$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["cn"])("profile-button", view === "settings" && "active"),
+                                        onClick: ()=>navigate("settings"),
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                className: "avatar",
+                                                children: initials
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/memora/shell.tsx",
+                                                lineNumber: 71,
+                                                columnNumber: 122
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                children: [
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
+                                                        children: settings.displayName
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/src/components/memora/shell.tsx",
+                                                        lineNumber: 71,
+                                                        columnNumber: 170
+                                                    }, this),
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
+                                                        children: user?.email
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/src/components/memora/shell.tsx",
+                                                        lineNumber: 71,
+                                                        columnNumber: 209
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "[project]/src/components/memora/shell.tsx",
+                                                lineNumber: 71,
+                                                columnNumber: 164
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$settings$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Settings$3e$__["Settings"], {
+                                                size: 16
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/memora/shell.tsx",
+                                                lineNumber: 71,
+                                                columnNumber: 244
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 58,
-                                        columnNumber: 150
+                                        lineNumber: 71,
+                                        columnNumber: 11
                                     }, this),
-                                    " Sign out"
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        className: "sign-out-button",
+                                        onClick: ()=>{
+                                            void signOut().catch(()=>toast("Could not sign out. Please try again.", "error"));
+                                        },
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$log$2d$out$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__LogOut$3e$__["LogOut"], {
+                                                size: 15
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/memora/shell.tsx",
+                                                lineNumber: 72,
+                                                columnNumber: 152
+                                            }, this),
+                                            " Sign out"
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/components/memora/shell.tsx",
+                                        lineNumber: 72,
+                                        columnNumber: 11
+                                    }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 58,
-                                columnNumber: 9
+                                lineNumber: 70,
+                                columnNumber: 18
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/shell.tsx",
-                        lineNumber: 55,
+                        lineNumber: 63,
                         columnNumber: 7
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/shell.tsx",
-                lineNumber: 52,
+                lineNumber: 60,
                 columnNumber: 5
             }, this),
             menuOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -9934,7 +9999,7 @@ function Shell() {
                 "aria-label": "Close navigation"
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/shell.tsx",
-                lineNumber: 61,
+                lineNumber: 76,
                 columnNumber: 18
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -9951,12 +10016,12 @@ function Shell() {
                                     size: 22
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/shell.tsx",
-                                    lineNumber: 64,
+                                    lineNumber: 79,
                                     columnNumber: 130
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 64,
+                                lineNumber: 79,
                                 columnNumber: 41
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -9967,14 +10032,14 @@ function Shell() {
                                         size: 19
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 64,
+                                        lineNumber: 79,
                                         columnNumber: 224
                                     }, this),
                                     " Memora"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 64,
+                                lineNumber: 79,
                                 columnNumber: 157
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -9986,7 +10051,7 @@ function Shell() {
                                         fill: "currentColor"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 64,
+                                        lineNumber: 79,
                                         columnNumber: 329
                                     }, this),
                                     " ",
@@ -9994,13 +10059,13 @@ function Shell() {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 64,
+                                lineNumber: 79,
                                 columnNumber: 261
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/shell.tsx",
-                        lineNumber: 64,
+                        lineNumber: 79,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -10014,14 +10079,14 @@ function Shell() {
                                 })
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 65,
+                                lineNumber: 80,
                                 columnNumber: 40
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 className: "utility-divider"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 65,
+                                lineNumber: 80,
                                 columnNumber: 128
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -10029,15 +10094,25 @@ function Shell() {
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("i", {}, void 0, false, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 65,
+                                        lineNumber: 80,
                                         columnNumber: 196
                                     }, this),
-                                    " Your space, your pace"
+                                    " ",
+                                    user?.isGuest ? "Exploring as a guest" : "Your space, your pace"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 65,
+                                lineNumber: 80,
                                 columnNumber: 164
+                            }, this),
+                            user?.isGuest && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                className: "utility-account",
+                                onClick: ()=>openAccount("register"),
+                                children: "Create account to save"
+                            }, void 0, false, {
+                                fileName: "[project]/src/components/memora/shell.tsx",
+                                lineNumber: 80,
+                                columnNumber: 293
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 className: "utility-write",
@@ -10047,20 +10122,20 @@ function Shell() {
                                         size: 15
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 65,
-                                        columnNumber: 304
+                                        lineNumber: 80,
+                                        columnNumber: 475
                                     }, this),
                                     " New page"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 65,
-                                columnNumber: 230
+                                lineNumber: 80,
+                                columnNumber: 401
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/shell.tsx",
-                        lineNumber: 65,
+                        lineNumber: 80,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
@@ -10074,26 +10149,26 @@ function Shell() {
                                         size: 28
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/shell.tsx",
-                                        lineNumber: 67,
+                                        lineNumber: 82,
                                         columnNumber: 80
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/shell.tsx",
-                                    lineNumber: 67,
+                                    lineNumber: 82,
                                     columnNumber: 49
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "loading-line wide"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/shell.tsx",
-                                    lineNumber: 67,
+                                    lineNumber: 82,
                                     columnNumber: 107
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "loading-line"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/shell.tsx",
-                                    lineNumber: 67,
+                                    lineNumber: 82,
                                     columnNumber: 144
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -10101,85 +10176,85 @@ function Shell() {
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {}, void 0, false, {
                                             fileName: "[project]/src/components/memora/shell.tsx",
-                                            lineNumber: 67,
+                                            lineNumber: 82,
                                             columnNumber: 207
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {}, void 0, false, {
                                             fileName: "[project]/src/components/memora/shell.tsx",
-                                            lineNumber: 67,
+                                            lineNumber: 82,
                                             columnNumber: 214
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {}, void 0, false, {
                                             fileName: "[project]/src/components/memora/shell.tsx",
-                                            lineNumber: 67,
+                                            lineNumber: 82,
                                             columnNumber: 221
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/memora/shell.tsx",
-                                    lineNumber: 67,
+                                    lineNumber: 82,
                                     columnNumber: 176
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                     children: "Opening your quiet corner…"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/shell.tsx",
-                                    lineNumber: 67,
+                                    lineNumber: 82,
                                     columnNumber: 234
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/memora/shell.tsx",
-                            lineNumber: 67,
+                            lineNumber: 82,
                             columnNumber: 20
                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
                             children: view === "today" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$dashboard$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Dashboard"], {}, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 68,
+                                lineNumber: 83,
                                 columnNumber: 30
                             }, this) : view === "journal" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$journal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Journal"], {}, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 69,
+                                lineNumber: 84,
                                 columnNumber: 32
                             }, this) : view === "calendar" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$calendar$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CalendarView"], {}, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 70,
+                                lineNumber: 85,
                                 columnNumber: 33
                             }, this) : view === "timetable" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$timetable$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Timetable"], {}, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 71,
+                                lineNumber: 86,
                                 columnNumber: 34
                             }, this) : view === "library" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$library$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Library"], {}, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 72,
+                                lineNumber: 87,
                                 columnNumber: 32
                             }, this) : view === "map" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$map$2d$view$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["MemoryMap"], {}, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 73,
+                                lineNumber: 88,
                                 columnNumber: 28
                             }, this) : view === "companion" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$companion$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Companion"], {}, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 74,
+                                lineNumber: 89,
                                 columnNumber: 34
                             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$settings$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Settings"], {}, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 75,
+                                lineNumber: 90,
                                 columnNumber: 11
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/shell.tsx",
-                            lineNumber: 67,
+                            lineNumber: 82,
                             columnNumber: 276
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/shell.tsx",
-                        lineNumber: 66,
+                        lineNumber: 81,
                         columnNumber: 7
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/shell.tsx",
-                lineNumber: 63,
+                lineNumber: 78,
                 columnNumber: 5
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("nav", {
@@ -10193,20 +10268,20 @@ function Shell() {
                                 size: 20
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 80,
+                                lineNumber: 95,
                                 columnNumber: 127
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 children: "Today"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 80,
+                                lineNumber: 95,
                                 columnNumber: 156
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/shell.tsx",
-                        lineNumber: 80,
+                        lineNumber: 95,
                         columnNumber: 40
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -10217,20 +10292,20 @@ function Shell() {
                                 size: 20
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 80,
+                                lineNumber: 95,
                                 columnNumber: 274
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 children: "Journal"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 80,
+                                lineNumber: 95,
                                 columnNumber: 298
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/shell.tsx",
-                        lineNumber: 80,
+                        lineNumber: 95,
                         columnNumber: 183
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -10241,12 +10316,12 @@ function Shell() {
                             size: 22
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/shell.tsx",
-                            lineNumber: 80,
+                            lineNumber: 95,
                             columnNumber: 429
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/shell.tsx",
-                        lineNumber: 80,
+                        lineNumber: 95,
                         columnNumber: 327
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -10257,20 +10332,20 @@ function Shell() {
                                 size: 20
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 80,
+                                lineNumber: 95,
                                 columnNumber: 552
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 children: "Calendar"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 80,
+                                lineNumber: 95,
                                 columnNumber: 578
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/shell.tsx",
-                        lineNumber: 80,
+                        lineNumber: 95,
                         columnNumber: 459
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -10281,36 +10356,45 @@ function Shell() {
                                 size: 20
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 80,
+                                lineNumber: 95,
                                 columnNumber: 699
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 children: "Library"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/shell.tsx",
-                                lineNumber: 80,
+                                lineNumber: 95,
                                 columnNumber: 723
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/shell.tsx",
-                        lineNumber: 80,
+                        lineNumber: 95,
                         columnNumber: 608
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/shell.tsx",
-                lineNumber: 80,
+                lineNumber: 95,
+                columnNumber: 5
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$auth$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["AccountDialog"], {
+                open: accountOpen,
+                onClose: ()=>setAccountOpen(false),
+                initialMode: accountMode
+            }, void 0, false, {
+                fileName: "[project]/src/components/memora/shell.tsx",
+                lineNumber: 96,
                 columnNumber: 5
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/memora/shell.tsx",
-        lineNumber: 51,
+        lineNumber: 59,
         columnNumber: 10
     }, this);
 }
-_s(Shell, "e3rUW/Gu6E2hEHiO4n6S1ENBLjQ=", false, function() {
+_s(Shell, "OtoiMXPHH50k+MDkWFpNcEPkYvM=", false, function() {
     return [
         __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$context$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useMemora"]
     ];
@@ -10321,16 +10405,16 @@ function MemoraApp() {
     const { user, authLoading } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$context$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useMemora"])();
     if (authLoading) return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$auth$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["AccountGate"], {}, void 0, false, {
         fileName: "[project]/src/components/memora/shell.tsx",
-        lineNumber: 86,
+        lineNumber: 102,
         columnNumber: 27
     }, this);
     return user ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(Shell, {}, void 0, false, {
         fileName: "[project]/src/components/memora/shell.tsx",
-        lineNumber: 87,
+        lineNumber: 103,
         columnNumber: 17
     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$auth$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["AccountGate"], {}, void 0, false, {
         fileName: "[project]/src/components/memora/shell.tsx",
-        lineNumber: 87,
+        lineNumber: 103,
         columnNumber: 29
     }, this);
 }
