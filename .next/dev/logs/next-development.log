@@ -5,3 +5,4 @@
 {"timestamp":"00:07:07.132","source":"Server","level":"ERROR","message":"SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"}
 {"timestamp":"00:07:28.863","source":"Server","level":"ERROR","message":"SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"}
 {"timestamp":"00:07:29.810","source":"Server","level":"ERROR","message":"SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"}
+{"timestamp":"00:25:24.298","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
