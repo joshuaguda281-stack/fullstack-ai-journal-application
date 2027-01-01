@@ -12,9 +12,30 @@ Memora is a responsive, full-stack personal journal built with Next.js, PostgreS
 - Editable weekly subject timetable with `.ics` export and print layout
 - Interactive OpenStreetMap memory map with place search, geolocation, and saved places
 - Writing streaks, word goals, weekly analytics, and mood history
-- Project Gutenberg catalog through Gutendex, a saved bookshelf, an in-app full-text reader, reading themes, and progress tracking
+- Book discovery across Project Gutenberg and Open Library public-access editions, plus an admin-curated catalog of authorized reading and PDF links
+- Personal saved bookshelf, an in-app Project Gutenberg reader, reading themes, and progress tracking
 - Two complete public-domain short books included for offline reading
+- Email/password accounts with private, per-account journals, plans, settings, and shelves
 - JSON data export and persistent PostgreSQL storage
+
+## Accounts and administrator
+
+Set `ADMIN_EMAIL` to the email address that should receive administrator privileges when its account is created:
+
+```env
+ADMIN_EMAIL=admin@example.com
+ADMIN_SETUP_TOKEN=replace-with-a-random-secret-at-least-32-characters-long
+```
+
+Create that account through the app's sign-up screen using the matching email and setup code. Both values are required; administrator status is assigned on registration and is not granted by a client-side setting. Keep the setup token secret and remove it from the deployment environment after creating the administrator. Users choose their own email and password (minimum 12 characters). Session cookies are HTTP-only and account passwords are stored as scrypt hashes. Email is the account identifier; this credentials flow does not send verification or password-reset emails.
+
+The first administrator account also adopts any data created by the original single-user version of the app. All new journal pages, plans, locations, conversations, settings, and saved books are scoped to their signed-in owner. Configure HTTPS in production so session cookies are marked secure.
+
+Administrators can add a title, source/rights record, and authorized reading or PDF URL to the shared catalog. Add only public-domain or openly licensed works, or material you have permission to distribute. The app links to the source; it does not copy or bypass access controls for copyrighted books.
+
+## Library sources
+
+Search checks Project Gutenberg through [Gutendex](https://gutendex.com/) and Open Library's public-access editions. Full-text reading inside Memora is currently provided for Project Gutenberg; other editions open at their source, where download options and regional rights are determined by that provider. Administrator-added PDF links also open directly from their authorized source.
 
 ## AI configuration
 
@@ -40,10 +61,16 @@ g++ -std=c++17 -O2 cpp/lifeos_engine.cpp -o cpp/lifeos_engine
 
 ## Database
 
-Apply the Drizzle schema with:
+For a fresh database, apply the Drizzle schema with:
 
 ```bash
 npx drizzle-kit push --force
+```
+
+For an existing pre-account database, run the account and library migration first, then reconcile the Drizzle schema if needed:
+
+```powershell
+psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0001_accounts_and_library.sql
 ```
 
 In development, the app defaults to `postgresql://postgres:postgres@127.0.0.1:5432/app_db`, matching the Drizzle CLI configuration. Set `DATABASE_URL` to override it. Production requires `DATABASE_URL` to be set explicitly.
@@ -60,4 +87,4 @@ Then call the platform `build_and_start` tool to verify the production server an
 
 ## External services
 
-Book discovery uses [Gutendex](https://gutendex.com/) and full texts come from [Project Gutenberg](https://www.gutenberg.org/). Map tiles and place search use [OpenStreetMap](https://www.openstreetmap.org/) and Nominatim. External services require network access; built-in content and local writing features continue to work offline.
+Book discovery uses [Gutendex](https://gutendex.com/), [Open Library](https://openlibrary.org/), and curated authorized links; full texts for the in-app reader come from [Project Gutenberg](https://www.gutenberg.org/). Map tiles and place search use [OpenStreetMap](https://www.openstreetmap.org/) and Nominatim. External services require network access; built-in content and local writing features continue to work offline.

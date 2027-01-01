@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookMarked, CalendarClock, CalendarDays, Feather, Flame, LayoutDashboard, LibraryBig, Map, Menu, PenLine, Settings, Sparkles, X } from "lucide-react";
+import { BookMarked, CalendarClock, CalendarDays, Feather, Flame, LayoutDashboard, LibraryBig, LogOut, Map, Menu, PenLine, Settings, Sparkles, X } from "lucide-react";
 import { useMemora, type View } from "./context";
+import { AccountGate } from "./auth";
 import { cn, dateKey, prettyDate } from "@/lib/utils";
 import { Dashboard } from "./dashboard";
 import { Journal } from "./journal";
@@ -26,7 +27,7 @@ const DISCOVER_NAV = [
 ];
 
 function Shell() {
-  const { view, setView, settings, streak, loading, openNewEntry } = useMemora();
+  const { view, setView, settings, streak, loading, openNewEntry, user, signOut, toast } = useMemora();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -53,7 +54,8 @@ function Shell() {
       <nav className="sidebar-nav"><p className="nav-label">Your space</p>{NAV.map((item) => <NavButton item={item} key={item.id} />)}<p className="nav-label discover-label">Discover & reflect</p>{DISCOVER_NAV.map((item) => <NavButton item={item} key={item.id} />)}</nav>
       <div className="sidebar-bottom">
         <div className="sidebar-streak"><span className="sidebar-flame"><Flame size={19} fill="currentColor" /></span><div><strong>{streak.current} day streak</strong><small>{streak.current ? "Your ritual is growing" : "Start with one page today"}</small></div></div>
-        <button className={cn("profile-button", view === "settings" && "active")} onClick={() => navigate("settings")}><span className="avatar">{initials}</span><span><strong>{settings.displayName}</strong><small>Preferences & settings</small></span><Settings size={16} /></button>
+        <button className={cn("profile-button", view === "settings" && "active")} onClick={() => navigate("settings")}><span className="avatar">{initials}</span><span><strong>{settings.displayName}</strong><small>{user?.email}</small></span><Settings size={16} /></button>
+        <button className="sign-out-button" onClick={() => { void signOut().catch(() => toast("Could not sign out. Please try again.", "error")); }}><LogOut size={15} /> Sign out</button>
       </div>
     </aside>
     {menuOpen && <button className="sidebar-backdrop" onClick={() => setMenuOpen(false)} aria-label="Close navigation" />}
@@ -80,5 +82,7 @@ function Shell() {
 }
 
 export function MemoraApp() {
-  return <Shell />;
+  const { user, authLoading } = useMemora();
+  if (authLoading) return <AccountGate />;
+  return user ? <Shell /> : <AccountGate />;
 }

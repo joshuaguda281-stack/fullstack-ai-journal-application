@@ -18,6 +18,8 @@ export type LibraryBook = {
   htmlUrl: string | null;
   formats?: Record<string, string>;
   sourceUrl?: string;
+  externalUrl?: string;
+  provider?: string;
   offline?: boolean;
 };
 
@@ -28,7 +30,14 @@ type AppSettings = {
   mapDefault: string;
 };
 
+export type AccountUser = { id: number; email: string; isAdmin: boolean };
+export type ConversationMessage = Pick<AiMessage, "id" | "role" | "content" | "createdAt">;
+
 type MemoraContextValue = {
+  user: AccountUser | null;
+  authLoading: boolean;
+  authenticate: (mode: "login" | "register", email: string, password: string, adminToken?: string) => Promise<void>;
+  signOut: () => Promise<void>;
   view: View;
   setView: (view: View) => void;
   entries: Entry[];
@@ -36,7 +45,7 @@ type MemoraContextValue = {
   events: CalendarEvent[];
   books: SavedBook[];
   places: Place[];
-  messages: AiMessage[];
+  messages: ConversationMessage[];
   settings: AppSettings;
   loading: boolean;
   toast: (message: string, tone?: "success" | "error") => void;
@@ -54,7 +63,7 @@ type MemoraContextValue = {
   updateBook: (book: SavedBook, changes: Partial<SavedBook>) => Promise<void>;
   savePlace: (place: Partial<Place>) => Promise<Place | null>;
   deletePlace: (id: number) => Promise<void>;
-  addMessage: (message: AiMessage) => void;
+  addMessage: (message: ConversationMessage) => void;
   clearMessages: () => Promise<void>;
   updateSetting: (key: keyof AppSettings, value: string | number | boolean) => Promise<void>;
   streak: { current: number; longest: number };
@@ -77,13 +86,15 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export function MemoraProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AccountUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [view, setViewState] = useState<View>("today");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [books, setBooks] = useState<SavedBook[]>([]);
   const [places, setPlaces] = useState<Place[]>([]);
-  const [messages, setMessages] = useState<AiMessage[]>([]);
+  const [messages, setMessages] = useState<ConversationMessage[]>([]);
   const [settings, setSettings] = useState<AppSettings>({ displayName: "Friend", dailyWordGoal: 250, aiEnabled: true, mapDefault: "" });
   const [loading, setLoading] = useState(true);
   const [toastState, setToastState] = useState<{ message: string; tone: "success" | "error" } | null>(null);
@@ -125,9 +136,53 @@ export function MemoraProvider({ children }: { children: ReactNode }) {
   }, [toast]);
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => { void refresh(); }, 0);
-    return () => window.clearTimeout(timeout);
+    let active = true;
+    void request<{ user: AccountUser | null }>("/api/auth/me")
+      .then(async (result) => {
+        if (!active) return;
+        setUser(result.user);
+        if (result.user) await refresh();
+        else setLoading(false);
+      })
+      .catch((error) => {
+        if (active) {
+          toast(error instanceof Error ? error.message : "Could not check your account", "error");
+          setLoading(false);
+        }
+      })
+      .finally(() => { if (active) setAuthLoading(false); });
+    return () => { active = false; };
+  }, [refresh, toast]);
+
+  const authenticate = useCallback(async (mode: "login" | "register", email: string, password: string, adminToken = "") => {
+    const result = await request<{ user: AccountUser }>(`/api/auth/${mode}`, {
+      method: "POST",
+      body: JSON.stringify({ email, password, adminToken }),
+    });
+    setLoading(true);
+    setEntries([]);
+    setSubjects([]);
+    setEvents([]);
+    setBooks([]);
+    setPlaces([]);
+    setMessages([]);
+    setSettings({ displayName: "Friend", dailyWordGoal: 250, aiEnabled: true, mapDefault: "" });
+    setUser(result.user);
+    await refresh();
   }, [refresh]);
+
+  const signOut = useCallback(async () => {
+    await request("/api/auth/logout", { method: "POST" });
+    setUser(null);
+    setEntries([]);
+    setSubjects([]);
+    setEvents([]);
+    setBooks([]);
+    setPlaces([]);
+    setMessages([]);
+    setSettings({ displayName: "Friend", dailyWordGoal: 250, aiEnabled: true, mapDefault: "" });
+    setLoading(false);
+  }, []);
 
   const setView = useCallback((next: View) => {
     setViewState(next);
@@ -257,7 +312,7 @@ export function MemoraProvider({ children }: { children: ReactNode }) {
     toast("Place removed");
   }, [toast]);
 
-  const addMessage = useCallback((message: AiMessage) => setMessages((current) => [...current, message]), []);
+  const addMessage = useCallback((message: ConversationMessage) => setMessages((current) => [...current, message]), []);
   const clearMessages = useCallback(async () => {
     await request("/api/ai", { method: "DELETE" });
     setMessages([]);
@@ -284,12 +339,13 @@ export function MemoraProvider({ children }: { children: ReactNode }) {
   const streak = useMemo(() => calculateStreak(entries), [entries]);
 
   const value = useMemo<MemoraContextValue>(() => ({
+    user, authLoading, authenticate, signOut,
     view, setView, entries, subjects, events, books, places, messages, settings, loading, toast,
     refresh, saveEntry, deleteEntry, toggleFavorite, saveSubject, deleteSubject, saveEvent,
     deleteEvent, toggleEvent, saveBook, removeBook, updateBook, savePlace, deletePlace,
     addMessage, clearMessages, updateSetting, streak, openNewEntry, editorRequest, openEntry,
     consumeEditorRequest,
-  }), [view, setView, entries, subjects, events, books, places, messages, settings, loading, toast,
+  }), [user, authLoading, authenticate, signOut, view, setView, entries, subjects, events, books, places, messages, settings, loading, toast,
     refresh, saveEntry, deleteEntry, toggleFavorite, saveSubject, deleteSubject, saveEvent,
     deleteEvent, toggleEvent, saveBook, removeBook, updateBook, savePlace, deletePlace,
     addMessage, clearMessages, updateSetting, streak, openNewEntry, editorRequest, openEntry,

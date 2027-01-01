@@ -1,7 +1,8 @@
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { aiMessages, entries } from "@/db/schema";
 import { getDailyPrompt } from "@/lib/utils";
+import { getCurrentUser, unauthorized } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -65,6 +66,8 @@ async function callAI(system: string, user: string) {
 
 export async function POST(request: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) return unauthorized();
     const body = await request.json();
     const action = String(body.action || "chat");
     const message = String(body.message || body.text || "").slice(0, 20000);
@@ -72,7 +75,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "Write something first." }, { status: 400 });
     }
 
-    const recent = await db.select().from(entries).orderBy(desc(entries.entryDate)).limit(6);
+    const recent = await db.select().from(entries).where(eq(entries.userId, user.id)).orderBy(desc(entries.entryDate)).limit(6);
     const context = recent.map((entry) => `${entry.entryDate} (${entry.mood || "no mood"}): ${entry.plainText.slice(0, 800)}`).join("\n\n");
     const system = `You are Sage, the warm, emotionally intelligent AI companion inside Memora, a private journal. Be concise, thoughtful, and specific. Never diagnose, moralize, or claim to be human. Encourage professional help for serious safety concerns. Use the user's recent journal context only when relevant. Recent entries:\n${context || "No entries yet."}`;
     const instructions: Record<string, string> = {
@@ -88,8 +91,8 @@ export async function POST(request: Request) {
 
     if (action === "chat") {
       await db.insert(aiMessages).values([
-        { role: "user", content: message },
-        { role: "assistant", content: reply },
+        { userId: user.id, role: "user", content: message },
+        { userId: user.id, role: "assistant", content: reply },
       ]);
     }
 
@@ -101,6 +104,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
-  await db.delete(aiMessages);
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+  await db.delete(aiMessages).where(eq(aiMessages.userId, user.id));
   return Response.json({ ok: true });
 }

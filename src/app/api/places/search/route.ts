@@ -1,6 +1,10 @@
+import { getCurrentUser, unauthorized } from "@/lib/auth";
+
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
   const query = new URL(request.url).searchParams.get("q")?.trim();
   if (!query || query.length < 2) return Response.json({ places: [] });
   try {

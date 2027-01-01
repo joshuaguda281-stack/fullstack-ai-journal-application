@@ -1,17 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookMarked, BookOpen, Check, ChevronLeft, ChevronRight, Download, ExternalLink, LibraryBig, LoaderCircle, Minus, Plus, Search, Sparkles, Star, Type, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, BookMarked, BookOpen, Check, ChevronLeft, ChevronRight, ExternalLink, LibraryBig, LoaderCircle, Minus, Plus, Search, Sparkles, Star, Trash2, Type, X } from "lucide-react";
 import type { SavedBook } from "@/db/schema";
 import { cn, excerpt } from "@/lib/utils";
 import { useMemora, type LibraryBook } from "./context";
-import { Badge, Button, Card, EmptyState, IconButton, Modal, ProgressRing } from "./ui";
+import { Badge, Button, Card, EmptyState, Field, IconButton, Input, Modal } from "./ui";
 
 const TOPICS = ["All", "Fiction", "Adventure", "Mystery", "Poetry", "Philosophy", "Science", "History", "Children", "Love"];
 type BookView = LibraryBook & { savedId?: number; progress?: number };
 
 function savedToView(book: SavedBook): BookView {
-  return { id: book.gutenbergId, savedId: book.id, title: book.title, authors: [book.author], cover: book.coverUrl, subjects: book.subjects, downloadCount: 0, languages: [], textUrl: book.readUrl, htmlUrl: book.readUrl, formats: book.formats as Record<string, string>, progress: book.progress, sourceUrl: book.gutenbergId === 14838 ? "https://www.gutenberg.org/ebooks/14838" : book.gutenbergId === 900002 ? "https://www.gutenberg.org/ebooks/160" : `https://www.gutenberg.org/ebooks/${book.gutenbergId}`, offline: Boolean(book.readUrl?.startsWith("/")) };
+  const provider = book.provider || "gutenberg";
+  return {
+    id: book.gutenbergId,
+    savedId: book.id,
+    title: book.title,
+    authors: [book.author],
+    cover: book.coverUrl,
+    subjects: book.subjects,
+    downloadCount: 0,
+    languages: [],
+    textUrl: provider === "gutenberg" ? book.readUrl : null,
+    htmlUrl: null,
+    externalUrl: provider === "admin" ? book.readUrl || undefined : undefined,
+    formats: book.formats as Record<string, string>,
+    progress: book.progress,
+    sourceUrl: book.sourceUrl || `https://www.gutenberg.org/ebooks/${book.gutenbergId}`,
+    provider,
+    offline: Boolean(book.readUrl?.startsWith("/")),
+  };
 }
 
 function BookCover({ book }: { book: BookView }) {
@@ -21,7 +39,7 @@ function BookCover({ book }: { book: BookView }) {
 }
 
 export function Library() {
-  const { books, saveBook, removeBook, updateBook, toast } = useMemora();
+  const { books, saveBook, removeBook, updateBook, toast, user } = useMemora();
   const [tab, setTab] = useState<"discover" | "library">("discover");
   const [query, setQuery] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
@@ -39,8 +57,12 @@ export function Library() {
   const [fontSize, setFontSize] = useState(19);
   const [readerTheme, setReaderTheme] = useState<"paper" | "sepia" | "night">("paper");
   const [progress, setProgress] = useState(0);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [adminBooks, setAdminBooks] = useState<{ id: number; title: string; author: string; rights: string }[]>([]);
+  const [adminForm, setAdminForm] = useState({ title: "", author: "", sourceUrl: "", readingUrl: "", coverUrl: "", rights: "" });
+  const [adminSaving, setAdminSaving] = useState(false);
 
-  async function loadBooks(nextSearch = activeQuery, nextTopic = topic, nextPage = page) {
+  const loadBooks = useCallback(async (nextSearch: string, nextTopic: string, nextPage: number) => {
     setLoading(true);
     try {
       const params = new URLSearchParams({ page: String(nextPage) });
@@ -48,14 +70,26 @@ export function Library() {
       if (nextTopic !== "All") params.set("topic", nextTopic);
       const response = await fetch(`/api/books?${params.toString()}`);
       const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "The book catalog is unavailable right now.");
       setResults(data.books || []);
       setCount(data.count || 0);
       setOffline(Boolean(data.offline));
     } catch { toast("The book catalog is unavailable right now.", "error"); }
     setLoading(false);
-  }
+  }, [toast]);
 
-  useEffect(() => { void loadBooks("", "All", 1); }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void loadBooks("", "All", 1); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadBooks]);
+  useEffect(() => {
+    if (!user?.isAdmin) return;
+    void fetch("/api/admin/books").then(async (response) => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      setAdminBooks(data);
+    }).catch(() => toast("Could not load the curated book catalog.", "error"));
+  }, [user?.isAdmin, toast]);
 
   function search(event?: React.FormEvent) {
     event?.preventDefault();
@@ -81,6 +115,12 @@ export function Library() {
   }
 
   async function openReader(book: BookView) {
+    if (book.provider !== "gutenberg" && !book.offline) {
+      const target = book.externalUrl || book.sourceUrl;
+      if (target) window.open(target, "_blank", "noopener,noreferrer");
+      else toast("This edition does not have a reading link.", "error");
+      return;
+    }
     setReader(book);
     setProgress(book.progress || 0);
     setReaderText("");
@@ -112,16 +152,64 @@ export function Library() {
     setReader(null);
   }
 
+  async function addAdminBook(event: React.FormEvent) {
+    event.preventDefault();
+    setAdminSaving(true);
+    try {
+      const response = await fetch("/api/admin/books", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(adminForm),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not add this book.");
+      setAdminBooks((current) => [data, ...current]);
+      setAdminForm({ title: "", author: "", sourceUrl: "", readingUrl: "", coverUrl: "", rights: "" });
+      toast("Book added to the shared catalog");
+      void loadBooks(activeQuery, topic, page);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Could not add this book.", "error");
+    } finally {
+      setAdminSaving(false);
+    }
+  }
+
+  async function removeAdminBook(id: number) {
+    try {
+      const response = await fetch(`/api/admin/books?id=${id}`, { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not remove this book.");
+      setAdminBooks((current) => current.filter((book) => book.id !== id));
+      void loadBooks(activeQuery, topic, page);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Could not remove this book.", "error");
+    }
+  }
+
   const displayedBooks: BookView[] = tab === "discover" ? results : books.map(savedToView);
 
   return <div className="view-stack library-view">
-    <header className="page-header"><div><p className="eyebrow">Read beyond the ordinary</p><h1>Library</h1><p className="page-subtitle">Discover and read full-length books from Project Gutenberg’s open collection.</p></div><Button variant={tab === "library" ? "primary" : "secondary"} onClick={() => setTab(tab === "discover" ? "library" : "discover")}><BookMarked size={17} /> My library <Badge className="count-badge">{books.length}</Badge></Button></header>
+    <header className="page-header"><div><p className="eyebrow">Read beyond the ordinary</p><h1>Library</h1><p className="page-subtitle">Search public-domain and openly available books, plus curated reading links.</p></div><div className="library-header-actions">{user?.isAdmin && <Button variant="secondary" onClick={() => setAdminOpen((open) => !open)}>{adminOpen ? "Close catalog tools" : "Manage catalog"}</Button>}<Button variant={tab === "library" ? "primary" : "secondary"} onClick={() => setTab(tab === "discover" ? "library" : "discover")}><BookMarked size={17} /> My library <Badge className="count-badge">{books.length}</Badge></Button></div></header>
 
     <section className="library-hero">
-      <div><span className="library-hero-icon"><LibraryBig size={27} /></span><p className="eyebrow">A world of stories</p><h2>Find a book that feels like it was written for you.</h2><p>Search more than 70,000 free eBooks by title, author, or subject. Read the full text right here.</p></div>
+      <div><span className="library-hero-icon"><LibraryBig size={27} /></span><p className="eyebrow">A world of stories</p><h2>Find a book that feels like it was written for you.</h2><p>Search Project Gutenberg, Open Library’s public-access editions, and the community-curated catalog. Some books open on their source site.</p></div>
       <form className="book-search" onSubmit={search}><Search size={20} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search titles, authors, ideas…" aria-label="Search books" /><Button type="submit">Search</Button></form>
       <BookOpen className="library-watermark" strokeWidth={0.7} />
     </section>
+
+    {user?.isAdmin && adminOpen && <Card className="admin-book-panel">
+      <div><p className="eyebrow">Administrator</p><h2>Curate the shared library</h2><p>Add books only when they are public domain, openly licensed, or you have permission to share them. Readers open your authorized reading or PDF link directly.</p></div>
+      <form className="admin-book-form" onSubmit={(event) => void addAdminBook(event)}>
+        <Field label="Book title"><Input required maxLength={300} value={adminForm.title} onChange={(event) => setAdminForm({ ...adminForm, title: event.target.value })} /></Field>
+        <Field label="Author"><Input maxLength={300} value={adminForm.author} onChange={(event) => setAdminForm({ ...adminForm, author: event.target.value })} /></Field>
+        <Field label="Authorized reading or PDF URL"><Input type="url" required placeholder="https://" value={adminForm.readingUrl} onChange={(event) => setAdminForm({ ...adminForm, readingUrl: event.target.value })} /></Field>
+        <Field label="Source / rights record URL"><Input type="url" required placeholder="https://" value={adminForm.sourceUrl} onChange={(event) => setAdminForm({ ...adminForm, sourceUrl: event.target.value })} /></Field>
+        <Field label="Cover image URL (optional)"><Input type="url" placeholder="https://" value={adminForm.coverUrl} onChange={(event) => setAdminForm({ ...adminForm, coverUrl: event.target.value })} /></Field>
+        <Field label="Rights basis"><Input required maxLength={1000} placeholder="Public domain, CC BY 4.0, or permission details" value={adminForm.rights} onChange={(event) => setAdminForm({ ...adminForm, rights: event.target.value })} /></Field>
+        <Button type="submit" disabled={adminSaving}>{adminSaving ? "Adding…" : "Add to shared catalog"}</Button>
+      </form>
+      {adminBooks.length > 0 && <div className="admin-book-list">{adminBooks.map((book) => <div key={book.id}><span><strong>{book.title}</strong><small>{book.author} · {book.rights}</small></span><button aria-label={`Remove ${book.title}`} onClick={() => void removeAdminBook(book.id)}><Trash2 size={15} /></button></div>)}</div>}
+    </Card>}
 
     <div className="library-tabs"><button className={cn(tab === "discover" && "active")} onClick={() => setTab("discover")}><Sparkles size={15} /> Discover</button><button className={cn(tab === "library" && "active")} onClick={() => setTab("library")}><BookMarked size={15} /> My library</button>{offline && tab === "discover" && <span className="offline-note">Showing our offline classics collection</span>}</div>
 
@@ -131,7 +219,7 @@ export function Library() {
 
     {loading && tab === "discover" ? <div className="book-grid">{Array.from({ length: 8 }).map((_, index) => <div className="book-skeleton" key={index}><div /><span /><small /></div>)}</div> : displayedBooks.length ? <div className="book-grid">{displayedBooks.map((book) => {
       const saved = "savedId" in book ? books.find((item) => item.id === book.savedId) : isSaved(book);
-      return <article className="book-card" key={`${tab}-${book.id}`}>
+      return <article className="book-card" key={`${tab}-${book.provider || "gutenberg"}-${book.id}`}>
         <button className="book-cover-wrap" onClick={() => setSelected(book)}>{book.cover ? <img src={book.cover} alt={`Cover of ${book.title}`} loading="lazy" /> : <span className="book-cover-fallback"><BookOpen size={34} /><strong>{book.title}</strong><small>{book.authors.join(", ")}</small></span>}<span className="book-cover-shine" /></button>
         <div className="book-card-info"><button onClick={() => setSelected(book)}><strong>{book.title}</strong></button><span>{book.authors.join(", ") || "Unknown author"}</span><div className="book-card-meta">{book.downloadCount > 0 && <small><Star size={11} /> {book.downloadCount > 1000 ? `${Math.round(book.downloadCount / 1000)}k` : book.downloadCount} reads</small>}{saved && <Badge className="saved-badge"><Check size={10} /> Saved</Badge>}</div>{saved && book.progress !== undefined && book.progress > 0 && <div className="book-progress"><span style={{ width: `${book.progress}%` }} /></div>}</div>
       </article>;
@@ -140,13 +228,13 @@ export function Library() {
     {tab === "discover" && !loading && results.length > 0 && <div className="pagination"><Button variant="secondary" size="sm" disabled={page === 1} onClick={() => changePage(page - 1)}><ChevronLeft size={15} /> Previous</Button><span>Page {page}{count ? ` of ${Math.ceil(count / 32)}` : ""}</span><Button variant="secondary" size="sm" disabled={results.length < 32} onClick={() => changePage(page + 1)}>Next <ChevronRight size={15} /></Button></div>}
 
     <Modal open={Boolean(selected)} onClose={() => setSelected(null)} title="Book details" wide>
-      {selected && <div className="book-detail"><div className="book-detail-cover"><BookCover book={selected} /></div><div className="book-detail-copy"><p className="eyebrow">{selected.offline ? "Included complete public-domain edition" : `Project Gutenberg eBook #${selected.id}`}</p><h2>{selected.title}</h2><p className="book-author">by {selected.authors.join(", ") || "Unknown author"}</p><div className="book-detail-stats"><span><strong>{selected.downloadCount ? `${Math.round(selected.downloadCount / 1000)}k` : "Classic"}</strong><small>readers</small></span><span><strong>{selected.languages[0]?.toUpperCase() || "EN"}</strong><small>language</small></span><span><strong>Free</strong><small>full text</small></span></div><p className="book-detail-description">{selected.subjects.length ? `A public-domain edition exploring ${selected.subjects.slice(0, 3).join(", ").toLowerCase()}. Add it to your shelf or start reading the complete text now.` : "A complete public-domain book from the Project Gutenberg collection, free to read and keep."}</p><div className="subject-tags">{selected.subjects.slice(0, 5).map((subject) => <Badge key={subject}>{excerpt(subject, 35)}</Badge>)}</div><div className="book-detail-actions"><Button onClick={() => { setSelected(null); void openReader(selected); }}><BookOpen size={16} /> Read full book</Button>{isSaved(selected) ? <Button variant="secondary" onClick={() => { const saved = isSaved(selected); if (saved) void removeBook(saved.id); setSelected(null); }}><Check size={16} /> Saved to library</Button> : <Button variant="secondary" onClick={() => { void saveBook(selected); }}><BookMarked size={16} /> Add to library</Button>}</div><a className="source-link" href={selected.sourceUrl || `https://www.gutenberg.org/ebooks/${selected.id}`} target="_blank" rel="noreferrer">View original record <ExternalLink size={13} /></a></div></div>}
+      {selected && <div className="book-detail"><div className="book-detail-cover"><BookCover book={selected} /></div><div className="book-detail-copy"><p className="eyebrow">{selected.offline ? "Included public-domain edition" : selected.provider === "openlibrary" ? "Open Library · public-access edition" : selected.provider === "admin" ? "Curated reading link" : `Project Gutenberg eBook #${selected.id}`}</p><h2>{selected.title}</h2><p className="book-author">by {selected.authors.join(", ") || "Unknown author"}</p><div className="book-detail-stats"><span><strong>{selected.downloadCount ? `${Math.round(selected.downloadCount / 1000)}k` : "Free"}</strong><small>{selected.downloadCount ? "readers" : "access"}</small></span><span><strong>{selected.languages[0]?.toUpperCase() || "Open"}</strong><small>{selected.languages.length ? "language" : "edition"}</small></span><span><strong>Free</strong><small>source link</small></span></div><p className="book-detail-description">{selected.subjects.length ? `Available edition with topics including ${selected.subjects.slice(0, 3).join(", ").toLowerCase()}. Confirm regional rights and access terms on the source site.` : "Open the authorized edition from its source. Availability and regional rights are determined by the source provider."}</p><div className="subject-tags">{selected.subjects.slice(0, 5).map((subject) => <Badge key={subject}>{excerpt(subject, 35)}</Badge>)}</div><div className="book-detail-actions">{selected.provider === "gutenberg" || selected.offline ? <Button onClick={() => { setSelected(null); void openReader(selected); }}><BookOpen size={16} /> Read full book</Button> : <a className="button button-primary button-md" href={selected.externalUrl || selected.sourceUrl} target="_blank" rel="noopener noreferrer">Open free edition <ExternalLink size={15} /></a>}{isSaved(selected) ? <Button variant="secondary" onClick={() => { const saved = isSaved(selected); if (saved) void removeBook(saved.id); setSelected(null); }}><Check size={16} /> Saved to library</Button> : <Button variant="secondary" onClick={() => { void saveBook(selected); }}><BookMarked size={16} /> Add to library</Button>}</div><a className="source-link" href={selected.sourceUrl || `https://www.gutenberg.org/ebooks/${selected.id}`} target="_blank" rel="noopener noreferrer">View source and rights <ExternalLink size={13} /></a></div></div>}
     </Modal>
 
     <Modal open={Boolean(reader)} onClose={closeReader} title={reader?.title || "Reader"} wide>
       {reader && <div className={`reader-shell reader-${readerTheme}`}>
         <div className="reader-toolbar"><div className="reader-book-meta"><BookOpen size={18} /><span><strong>{reader.title}</strong><small>{reader.authors.join(", ")}</small></span></div><div className="reader-controls"><div className="reader-font-controls"><Type size={14} /><IconButton label="Smaller text" onClick={() => setFontSize(Math.max(15, fontSize - 1))}><Minus size={14} /></IconButton><span>{fontSize}</span><IconButton label="Larger text" onClick={() => setFontSize(Math.min(28, fontSize + 1))}><Plus size={14} /></IconButton></div><select className="reader-theme-select" value={readerTheme} onChange={(event) => setReaderTheme(event.target.value as any)} aria-label="Reader theme"><option value="paper">Paper</option><option value="sepia">Sepia</option><option value="night">Night</option></select></div></div>
-        {readerLoading ? <div className="reader-loading"><LoaderCircle className="spin" size={30} /><h3>Opening the book…</h3><p>Fetching the complete text from Project Gutenberg.</p></div> : readerError ? <EmptyState icon={<BookOpen size={30} />} title="This edition needs another door" description={readerError} action={<a className="button button-primary button-md" href={`https://www.gutenberg.org/ebooks/${reader.id}`} target="_blank" rel="noreferrer">Open original book <ExternalLink size={15} /></a>} /> : <div className="reader-content" style={{ fontSize }} onScroll={(event) => { const element = event.currentTarget; if (element.scrollHeight > element.clientHeight) setProgress(Math.min(100, Math.round((element.scrollTop / (element.scrollHeight - element.clientHeight)) * 100))); }}><pre>{readerText}</pre></div>}
+        {readerLoading ? <div className="reader-loading"><LoaderCircle className="spin" size={30} /><h3>Opening the book…</h3><p>Fetching the complete text from Project Gutenberg.</p></div> : readerError ? <EmptyState icon={<BookOpen size={30} />} title="This edition needs another door" description={readerError} action={<a className="button button-primary button-md" href={reader?.sourceUrl || `https://www.gutenberg.org/ebooks/${reader?.id}`} target="_blank" rel="noopener noreferrer">Open original book <ExternalLink size={15} /></a>} /> : <div className="reader-content" style={{ fontSize }} onScroll={(event) => { const element = event.currentTarget; if (element.scrollHeight > element.clientHeight) setProgress(Math.min(100, Math.round((element.scrollTop / (element.scrollHeight - element.clientHeight)) * 100))); }}><pre>{readerText}</pre></div>}
         <div className="reader-footer"><span>{progress}% through this reading session</span><input type="range" min="0" max="100" value={progress} onChange={(event) => setProgress(Number(event.target.value))} aria-label="Reading progress" /><Button size="sm" onClick={saveProgress} disabled={!isSaved(reader) && !reader.savedId}>{isSaved(reader) || reader.savedId ? "Save progress" : "Add to library to track"}</Button></div>
       </div>}
     </Modal>

@@ -749,6 +749,38 @@ kbd { display: inline-block; border: 1px solid #d8ddd7; background: #f6f7f3; bor
   .journal-header { margin-bottom: 0; }
 }
 
+.account-gate { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #f6f5f0; }
+.account-card { width: min(100%, 440px); padding: 32px; }
+.account-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 32px; color: #294c3d; }
+.account-brand > span:last-child { display: grid; gap: 2px; }
+.account-brand strong { font: 600 18px Georgia, serif; }
+.account-brand small { color: #89948d; font-size: 11px; }
+.account-card h1 { margin: 8px 0; color: #31483d; font: 400 30px/1.2 Georgia, serif; }
+.account-card .page-subtitle { margin: 0 0 22px; }
+.account-form { display: grid; gap: 15px; }
+.account-form > .button { width: 100%; margin-top: 5px; }
+.account-error { margin: 0; color: #a53d36; font-size: 13px; }
+.account-switch { display: block; margin: 20px auto 0; border: 0; background: none; color: #426a57; font-size: 12px; cursor: pointer; }
+.sign-out-button { display: flex; justify-content: center; align-items: center; gap: 7px; width: 100%; padding: 9px; border: 1px solid #e3e5de; border-radius: 9px; background: transparent; color: #77837a; font-size: 11px; cursor: pointer; }
+.library-header-actions { display: flex; align-items: center; gap: 9px; }
+.admin-book-panel { display: grid; gap: 18px; }
+.admin-book-panel h2 { margin: 5px 0; color: #31483d; font: 400 23px Georgia, serif; }
+.admin-book-panel > div:first-child > p:last-child { max-width: 720px; margin: 0; color: #77837a; font-size: 12px; line-height: 1.65; }
+.admin-book-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: end; }
+.admin-book-form > .button { grid-column: 1 / -1; justify-self: start; }
+.admin-book-list { display: grid; gap: 8px; }
+.admin-book-list > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #e8e8e1; }
+.admin-book-list span { display: grid; gap: 4px; min-width: 0; }
+.admin-book-list strong { color: #3e4f45; font-size: 12px; }
+.admin-book-list small { overflow: hidden; color: #89948d; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-book-list button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: #f8ece9; color: #a55349; cursor: pointer; }
+
+@media (max-width: 640px) {
+  .account-card { padding: 24px; }
+  .admin-book-form { grid-template-columns: 1fr; }
+  .library-header-actions { align-items: stretch; flex-direction: column; }
+}
+
 @media print {
   .sidebar, .mobile-header, .mobile-bottom-nav, .page-header .button, .editor-toolbar, .journal-sidebar, .ai-writing-actions, .entry-bottom-meta { display: none !important; }
   .app-main { margin: 0; }

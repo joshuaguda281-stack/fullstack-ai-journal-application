@@ -9,11 +9,40 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
   varchar,
 } from "drizzle-orm/pg-core";
 
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  role: varchar("role", { length: 16 }).notNull().default("user"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const sessions = pgTable("sessions", {
+  tokenHash: varchar("token_hash", { length: 64 }).primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const adminBooks = pgTable("admin_books", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  author: text("author").notNull().default("Unknown author"),
+  coverUrl: text("cover_url"),
+  sourceUrl: text("source_url").notNull(),
+  readingUrl: text("reading_url").notNull(),
+  rights: text("rights").notNull(),
+  createdBy: integer("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const entries = pgTable("entries", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
   title: text("title").notNull().default(""),
   content: text("content").notNull().default(""),
   plainText: text("plain_text").notNull().default(""),
@@ -29,6 +58,7 @@ export const entries = pgTable("entries", {
 
 export const subjects = pgTable("subjects", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   code: varchar("code", { length: 32 }).notNull().default(""),
   dayOfWeek: integer("day_of_week").notNull(),
@@ -42,6 +72,7 @@ export const subjects = pgTable("subjects", {
 
 export const events = pgTable("events", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   description: text("description").notNull().default(""),
   eventDate: date("event_date", { mode: "string" }).notNull(),
@@ -55,7 +86,10 @@ export const events = pgTable("events", {
 
 export const savedBooks = pgTable("saved_books", {
   id: serial("id").primaryKey(),
-  gutenbergId: integer("gutenberg_id").notNull().unique(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
+  gutenbergId: integer("gutenberg_id").notNull(),
+  sourceUrl: text("source_url"),
+  provider: varchar("provider", { length: 32 }).notNull().default("gutenberg"),
   title: text("title").notNull(),
   author: text("author").notNull().default("Unknown author"),
   coverUrl: text("cover_url"),
@@ -66,10 +100,11 @@ export const savedBooks = pgTable("saved_books", {
   status: varchar("status", { length: 24 }).notNull().default("saved"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (table) => [uniqueIndex("saved_books_user_book_idx").on(table.userId, table.gutenbergId)]);
 
 export const places = pgTable("places", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   address: text("address").notNull().default(""),
   latitude: doublePrecision("latitude").notNull(),
@@ -81,13 +116,15 @@ export const places = pgTable("places", {
 
 export const aiMessages = pgTable("ai_messages", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
   role: varchar("role", { length: 16 }).notNull(),
   content: text("content").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
 export const appSettings = pgTable("app_settings", {
-  key: varchar("key", { length: 64 }).primaryKey(),
+  key: varchar("key", { length: 128 }).primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
   value: text("value").notNull(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

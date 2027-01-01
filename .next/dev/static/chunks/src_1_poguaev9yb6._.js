@@ -2084,6 +2084,8 @@ async function request(url, options) {
 }
 function MemoraProvider({ children }) {
     _s();
+    const [user, setUser] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [authLoading, setAuthLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(true);
     const [view, setViewState] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("today");
     const [entries, setEntries] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])([]);
     const [subjects, setSubjects] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])([]);
@@ -2138,18 +2140,65 @@ function MemoraProvider({ children }) {
     ]);
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "MemoraProvider.useEffect": ()=>{
-            const timeout = window.setTimeout({
-                "MemoraProvider.useEffect.timeout": ()=>{
-                    void refresh();
+            let active = true;
+            void request("/api/auth/me").then({
+                "MemoraProvider.useEffect": async (result)=>{
+                    if (!active) return;
+                    setUser(result.user);
+                    if (result.user) await refresh();
+                    else setLoading(false);
                 }
-            }["MemoraProvider.useEffect.timeout"], 0);
+            }["MemoraProvider.useEffect"]).catch({
+                "MemoraProvider.useEffect": (error)=>{
+                    if (active) {
+                        toast(error instanceof Error ? error.message : "Could not check your account", "error");
+                        setLoading(false);
+                    }
+                }
+            }["MemoraProvider.useEffect"]).finally({
+                "MemoraProvider.useEffect": ()=>{
+                    if (active) setAuthLoading(false);
+                }
+            }["MemoraProvider.useEffect"]);
             return ({
-                "MemoraProvider.useEffect": ()=>window.clearTimeout(timeout)
+                "MemoraProvider.useEffect": ()=>{
+                    active = false;
+                }
             })["MemoraProvider.useEffect"];
         }
     }["MemoraProvider.useEffect"], [
         refresh
     ]);
+    const authenticate = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useCallback"])({
+        "MemoraProvider.useCallback[authenticate]": async (mode, email, password)=>{
+            const result = await request(`/api/auth/${mode}`, {
+                method: "POST",
+                body: JSON.stringify({
+                    email,
+                    password
+                })
+            });
+            setUser(result.user);
+            await refresh();
+        }
+    }["MemoraProvider.useCallback[authenticate]"], [
+        refresh
+    ]);
+    const signOut = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useCallback"])({
+        "MemoraProvider.useCallback[signOut]": async ()=>{
+            await request("/api/auth/logout", {
+                method: "POST"
+            });
+            setUser(null);
+            setEntries([]);
+            setSubjects([]);
+            setEvents([]);
+            setBooks([]);
+            setPlaces([]);
+            setMessages([]);
+            setLoading(false);
+        }
+    }["MemoraProvider.useCallback[signOut]"], []);
     const setView = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useCallback"])({
         "MemoraProvider.useCallback[setView]": (next)=>{
             setViewState(next);
@@ -2473,6 +2522,10 @@ function MemoraProvider({ children }) {
     ]);
     const value = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useMemo"])({
         "MemoraProvider.useMemo[value]": ()=>({
+                user,
+                authLoading,
+                authenticate,
+                signOut,
                 view,
                 setView,
                 entries,
@@ -2508,6 +2561,10 @@ function MemoraProvider({ children }) {
                 consumeEditorRequest
             })
     }["MemoraProvider.useMemo[value]"], [
+        user,
+        authLoading,
+        authenticate,
+        signOut,
         view,
         setView,
         entries,
@@ -2552,17 +2609,17 @@ function MemoraProvider({ children }) {
                 children: toastState.message
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/context.tsx",
-                lineNumber: 299,
+                lineNumber: 343,
                 columnNumber: 20
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/memora/context.tsx",
-        lineNumber: 298,
+        lineNumber: 342,
         columnNumber: 10
     }, this);
 }
-_s(MemoraProvider, "5q3IJcP7mR4iRCkj5JG59tGuoCg=");
+_s(MemoraProvider, "l6qXeDqvaaTsL2QDZIqkD3oCgyY=");
 _c = MemoraProvider;
 function useMemora() {
     _s1();

@@ -1,15 +1,20 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { places } from "@/db/schema";
+import { getCurrentUser, unauthorized } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return Response.json(await db.select().from(places).orderBy(desc(places.createdAt)));
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+  return Response.json(await db.select().from(places).where(eq(places.userId, user.id)).orderBy(desc(places.createdAt)));
 }
 
 export async function POST(request: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) return unauthorized();
     const body = await request.json();
     const latitude = Number(body.latitude);
     const longitude = Number(body.longitude);
@@ -17,6 +22,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "A place name and valid coordinates are required." }, { status: 400 });
     }
     const [place] = await db.insert(places).values({
+      userId: user.id,
       name: String(body.name).slice(0, 200),
       address: String(body.address ?? "").slice(0, 500),
       latitude,
@@ -31,7 +37,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
   const id = Number(new URL(request.url).searchParams.get("id"));
-  await db.delete(places).where(eq(places.id, id));
+  await db.delete(places).where(and(eq(places.id, id), eq(places.userId, user.id)));
   return Response.json({ ok: true });
 }

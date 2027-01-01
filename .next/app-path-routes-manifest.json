@@ -1,0 +1,23 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/admin/books/route": "/api/admin/books",
+  "/api/ai/route": "/api/ai",
+  "/api/auth/login/route": "/api/auth/login",
+  "/api/auth/logout/route": "/api/auth/logout",
+  "/api/auth/me/route": "/api/auth/me",
+  "/api/auth/register/route": "/api/auth/register",
+  "/api/books/offline/route": "/api/books/offline",
+  "/api/books/read/route": "/api/books/read",
+  "/api/books/route": "/api/books",
+  "/api/bootstrap/route": "/api/bootstrap",
+  "/api/entries/route": "/api/entries",
+  "/api/events/route": "/api/events",
+  "/api/health/route": "/api/health",
+  "/api/insights/route": "/api/insights",
+  "/api/places/route": "/api/places",
+  "/api/places/search/route": "/api/places/search",
+  "/api/settings/route": "/api/settings",
+  "/api/subjects/route": "/api/subjects",
+  "/page": "/"
+}

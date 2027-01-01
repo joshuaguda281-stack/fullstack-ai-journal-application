@@ -1,20 +1,26 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { subjects } from "@/db/schema";
+import { getCurrentUser, unauthorized } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return Response.json(await db.select().from(subjects).orderBy(asc(subjects.dayOfWeek), asc(subjects.startTime)));
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+  return Response.json(await db.select().from(subjects).where(eq(subjects.userId, user.id)).orderBy(asc(subjects.dayOfWeek), asc(subjects.startTime)));
 }
 
 export async function POST(request: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) return unauthorized();
     const body = await request.json();
     if (!body.name || !body.startTime || !body.endTime) {
       return Response.json({ error: "Subject, start time, and end time are required." }, { status: 400 });
     }
     const [subject] = await db.insert(subjects).values({
+      userId: user.id,
       name: String(body.name).slice(0, 120),
       code: String(body.code ?? "").slice(0, 32),
       dayOfWeek: Math.max(0, Math.min(6, Number(body.dayOfWeek) || 0)),
@@ -32,6 +38,8 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) return unauthorized();
     const body = await request.json();
     const [subject] = await db.update(subjects).set({
       name: String(body.name ?? ""),
@@ -42,7 +50,8 @@ export async function PATCH(request: Request) {
       room: String(body.room ?? ""),
       teacher: String(body.teacher ?? ""),
       color: String(body.color ?? "sage"),
-    }).where(eq(subjects.id, Number(body.id))).returning();
+    }).where(and(eq(subjects.id, Number(body.id)), eq(subjects.userId, user.id))).returning();
+    if (!subject) return Response.json({ error: "Subject not found." }, { status: 404 });
     return Response.json(subject);
   } catch {
     return Response.json({ error: "Could not update this subject." }, { status: 500 });
@@ -50,7 +59,9 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
   const id = Number(new URL(request.url).searchParams.get("id"));
-  await db.delete(subjects).where(eq(subjects.id, id));
+  await db.delete(subjects).where(and(eq(subjects.id, id), eq(subjects.userId, user.id)));
   return Response.json({ ok: true });
 }
