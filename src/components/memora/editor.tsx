@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Check, Code, Heading1, Heading2, Highlighter, Italic, Link2, List, ListOrdered, Mic, MicOff, Pilcrow, Quote, Redo2, RemoveFormatting, Strikethrough, Underline, Undo2 } from "lucide-react";
 import { cn, stripHtml } from "@/lib/utils";
 import { IconButton } from "./ui";
@@ -9,11 +9,17 @@ function EditorTool({ icon, label, action, active = false }: { icon: React.React
   return <IconButton label={label} className={cn("editor-tool", active && "editor-tool-active")} onMouseDown={(event) => event.preventDefault()} onClick={action}>{icon}</IconButton>;
 }
 
+const subscribeNoop = () => () => {};
+
+function getSpeechSupported() {
+  return typeof window !== "undefined" && Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+}
+
 export function RichTextEditor({ value, resetKey, onChange, onTranscript }: { value: string; resetKey: string; onChange: (html: string) => void; onTranscript?: (text: string) => void }) {
   const editorRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const [listening, setListening] = useState(false);
-  const [speechSupported, setSpeechSupported] = useState(false);
+  const speechSupported = useSyncExternalStore(subscribeNoop, getSpeechSupported, () => false);
 
   useEffect(() => {
     if (editorRef.current && editorRef.current.innerHTML !== value) editorRef.current.innerHTML = value || "";
@@ -22,7 +28,6 @@ export function RichTextEditor({ value, resetKey, onChange, onTranscript }: { va
   }, [resetKey]);
 
   useEffect(() => {
-    setSpeechSupported(Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition));
     return () => { try { recognitionRef.current?.stop(); } catch {} };
   }, []);
 

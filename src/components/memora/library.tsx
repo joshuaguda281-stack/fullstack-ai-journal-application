@@ -34,6 +34,7 @@ function savedToView(book: SavedBook): BookView {
 
 function BookCover({ book }: { book: BookView }) {
   const [failed, setFailed] = useState(false);
+  // eslint-disable-next-line @next/next/no-img-element
   if (book.cover && !failed) return <img src={book.cover} alt={`Cover of ${book.title}`} loading="lazy" onError={() => setFailed(true)} />;
   return <span className="book-cover-fallback"><BookOpen size={34} /><strong>{book.title}</strong><small>{book.authors.join(", ") || "Public-domain classic"}</small></span>;
 }
@@ -220,7 +221,10 @@ export function Library() {
     {loading && tab === "discover" ? <div className="book-grid">{Array.from({ length: 8 }).map((_, index) => <div className="book-skeleton" key={index}><div /><span /><small /></div>)}</div> : displayedBooks.length ? <div className="book-grid">{displayedBooks.map((book) => {
       const saved = "savedId" in book ? books.find((item) => item.id === book.savedId) : isSaved(book);
       return <article className="book-card" key={`${tab}-${book.provider || "gutenberg"}-${book.id}`}>
-        <button className="book-cover-wrap" onClick={() => setSelected(book)}>{book.cover ? <img src={book.cover} alt={`Cover of ${book.title}`} loading="lazy" /> : <span className="book-cover-fallback"><BookOpen size={34} /><strong>{book.title}</strong><small>{book.authors.join(", ")}</small></span>}<span className="book-cover-shine" /></button>
+        <button className="book-cover-wrap" onClick={() => setSelected(book)}>{book.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={book.cover} alt={`Cover of ${book.title}`} loading="lazy" />
+        ) : <span className="book-cover-fallback"><BookOpen size={34} /><strong>{book.title}</strong><small>{book.authors.join(", ")}</small></span>}<span className="book-cover-shine" /></button>
         <div className="book-card-info"><button onClick={() => setSelected(book)}><strong>{book.title}</strong></button><span>{book.authors.join(", ") || "Unknown author"}</span><div className="book-card-meta">{book.downloadCount > 0 && <small><Star size={11} /> {book.downloadCount > 1000 ? `${Math.round(book.downloadCount / 1000)}k` : book.downloadCount} reads</small>}{saved && <Badge className="saved-badge"><Check size={10} /> Saved</Badge>}</div>{saved && book.progress !== undefined && book.progress > 0 && <div className="book-progress"><span style={{ width: `${book.progress}%` }} /></div>}</div>
       </article>;
     })}</div> : <Card><EmptyState icon={<BookMarked size={30} />} title={tab === "library" ? "Your shelf is waiting" : "No books found on this shelf"} description={tab === "library" ? "Save books while you explore, and they’ll be right here when you’re ready to read." : "Try a different title, author, or subject."} action={<Button onClick={() => tab === "library" ? setTab("discover") : chooseTopic("All")}>{tab === "library" ? "Explore books" : "Browse classics"}</Button>} /></Card>}

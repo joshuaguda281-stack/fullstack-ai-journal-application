@@ -80,8 +80,19 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     ...options,
     headers: { "Content-Type": "application/json", ...(options?.headers || {}) },
   });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Something went wrong");
+  const text = await response.text();
+  let data: Record<string, unknown> = {};
+  if (text) {
+    try {
+      data = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      throw new Error(response.ok ? "Unexpected response from server" : "Server error. Please try again.");
+    }
+  }
+  if (!response.ok) {
+    const message = typeof data.error === "string" ? data.error : "Something went wrong";
+    throw new Error(message);
+  }
   return data as T;
 }
 

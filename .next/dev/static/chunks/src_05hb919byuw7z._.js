@@ -2411,8 +2411,19 @@ async function request(url, options) {
             ...options?.headers || {}
         }
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Something went wrong");
+    const text = await response.text();
+    let data = {};
+    if (text) {
+        try {
+            data = JSON.parse(text);
+        } catch  {
+            throw new Error(response.ok ? "Unexpected response from server" : "Server error. Please try again.");
+        }
+    }
+    if (!response.ok) {
+        const message = typeof data.error === "string" ? data.error : "Something went wrong";
+        throw new Error(message);
+    }
     return data;
 }
 function MemoraProvider({ children }) {
@@ -2966,13 +2977,13 @@ function MemoraProvider({ children }) {
                 children: toastState.message
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/context.tsx",
-                lineNumber: 357,
+                lineNumber: 368,
                 columnNumber: 20
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/memora/context.tsx",
-        lineNumber: 356,
+        lineNumber: 367,
         columnNumber: 10
     }, this);
 }
@@ -4243,12 +4254,18 @@ function EditorTool({ icon, label, action, active = false }) {
     }, this);
 }
 _c = EditorTool;
+const subscribeNoop = ()=>()=>{};
+function getSpeechSupported() {
+    return ("TURBOPACK compile-time value", "object") !== "undefined" && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
 function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
     _s();
     const editorRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(null);
     const recognitionRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(null);
     const [listening, setListening] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
-    const [speechSupported, setSpeechSupported] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const speechSupported = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useSyncExternalStore"])(subscribeNoop, getSpeechSupported, {
+        "RichTextEditor.useSyncExternalStore[speechSupported]": ()=>false
+    }["RichTextEditor.useSyncExternalStore[speechSupported]"]);
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "RichTextEditor.useEffect": ()=>{
             if (editorRef.current && editorRef.current.innerHTML !== value) editorRef.current.innerHTML = value || "";
@@ -4260,7 +4277,6 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
     ]);
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "RichTextEditor.useEffect": ()=>{
-            setSpeechSupported(Boolean(window.SpeechRecognition || window.webkitSpeechRecognition));
             return ({
                 "RichTextEditor.useEffect": ()=>{
                     try {
@@ -4327,14 +4343,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 77,
+                                    lineNumber: 82,
                                     columnNumber: 53
                                 }, this),
                                 label: "Undo",
                                 action: ()=>command("undo")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 77,
+                                lineNumber: 82,
                                 columnNumber: 35
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4342,20 +4358,20 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 77,
+                                    lineNumber: 82,
                                     columnNumber: 138
                                 }, this),
                                 label: "Redo",
                                 action: ()=>command("redo")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 77,
+                                lineNumber: 82,
                                 columnNumber: 120
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/editor.tsx",
-                        lineNumber: 77,
+                        lineNumber: 82,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4372,7 +4388,7 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                         children: "Normal"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/editor.tsx",
-                                        lineNumber: 80,
+                                        lineNumber: 85,
                                         columnNumber: 11
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -4380,7 +4396,7 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                         children: "Heading 1"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/editor.tsx",
-                                        lineNumber: 80,
+                                        lineNumber: 85,
                                         columnNumber: 44
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -4388,7 +4404,7 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                         children: "Heading 2"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/editor.tsx",
-                                        lineNumber: 80,
+                                        lineNumber: 85,
                                         columnNumber: 81
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -4396,7 +4412,7 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                         children: "Heading 3"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/editor.tsx",
-                                        lineNumber: 80,
+                                        lineNumber: 85,
                                         columnNumber: 118
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -4404,13 +4420,13 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                         children: "Quote"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/editor.tsx",
-                                        lineNumber: 80,
+                                        lineNumber: 85,
                                         columnNumber: 155
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 79,
+                                lineNumber: 84,
                                 columnNumber: 9
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
@@ -4424,7 +4440,7 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                         children: "Serif"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/editor.tsx",
-                                        lineNumber: 83,
+                                        lineNumber: 88,
                                         columnNumber: 11
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -4432,7 +4448,7 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                         children: "Sans"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/editor.tsx",
-                                        lineNumber: 83,
+                                        lineNumber: 88,
                                         columnNumber: 49
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -4440,19 +4456,19 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                         children: "Mono"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/editor.tsx",
-                                        lineNumber: 83,
+                                        lineNumber: 88,
                                         columnNumber: 84
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 82,
+                                lineNumber: 87,
                                 columnNumber: 9
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/editor.tsx",
-                        lineNumber: 78,
+                        lineNumber: 83,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4463,14 +4479,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 86,
+                                    lineNumber: 91,
                                     columnNumber: 53
                                 }, this),
                                 label: "Bold",
                                 action: ()=>command("bold")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 86,
+                                lineNumber: 91,
                                 columnNumber: 35
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4478,14 +4494,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 86,
+                                    lineNumber: 91,
                                     columnNumber: 137
                                 }, this),
                                 label: "Italic",
                                 action: ()=>command("italic")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 86,
+                                lineNumber: 91,
                                 columnNumber: 119
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4493,14 +4509,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 86,
+                                    lineNumber: 91,
                                     columnNumber: 227
                                 }, this),
                                 label: "Underline",
                                 action: ()=>command("underline")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 86,
+                                lineNumber: 91,
                                 columnNumber: 209
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4508,20 +4524,20 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 86,
+                                    lineNumber: 91,
                                     columnNumber: 326
                                 }, this),
                                 label: "Strikethrough",
                                 action: ()=>command("strikeThrough")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 86,
+                                lineNumber: 91,
                                 columnNumber: 308
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/editor.tsx",
-                        lineNumber: 86,
+                        lineNumber: 91,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4532,14 +4548,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 87,
+                                    lineNumber: 92,
                                     columnNumber: 53
                                 }, this),
                                 label: "Normal text",
                                 action: ()=>command("formatBlock", "p")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 87,
+                                lineNumber: 92,
                                 columnNumber: 35
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4547,14 +4563,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 87,
+                                    lineNumber: 92,
                                     columnNumber: 159
                                 }, this),
                                 label: "Heading 1",
                                 action: ()=>command("formatBlock", "h1")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 87,
+                                lineNumber: 92,
                                 columnNumber: 141
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4562,14 +4578,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 87,
+                                    lineNumber: 92,
                                     columnNumber: 265
                                 }, this),
                                 label: "Heading 2",
                                 action: ()=>command("formatBlock", "h2")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 87,
+                                lineNumber: 92,
                                 columnNumber: 247
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4577,20 +4593,20 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 87,
+                                    lineNumber: 92,
                                     columnNumber: 371
                                 }, this),
                                 label: "Block quote",
                                 action: ()=>command("formatBlock", "blockquote")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 87,
+                                lineNumber: 92,
                                 columnNumber: 353
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/editor.tsx",
-                        lineNumber: 87,
+                        lineNumber: 92,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4601,14 +4617,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 88,
+                                    lineNumber: 93,
                                     columnNumber: 53
                                 }, this),
                                 label: "Bulleted list",
                                 action: ()=>command("insertUnorderedList")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 88,
+                                lineNumber: 93,
                                 columnNumber: 35
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4616,14 +4632,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 88,
+                                    lineNumber: 93,
                                     columnNumber: 161
                                 }, this),
                                 label: "Numbered list",
                                 action: ()=>command("insertOrderedList")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 88,
+                                lineNumber: 93,
                                 columnNumber: 143
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4631,14 +4647,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 88,
+                                    lineNumber: 93,
                                     columnNumber: 274
                                 }, this),
                                 label: "Align left",
                                 action: ()=>command("justifyLeft")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 88,
+                                lineNumber: 93,
                                 columnNumber: 256
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4646,14 +4662,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 88,
+                                    lineNumber: 93,
                                     columnNumber: 376
                                 }, this),
                                 label: "Align center",
                                 action: ()=>command("justifyCenter")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 88,
+                                lineNumber: 93,
                                 columnNumber: 358
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4661,20 +4677,20 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 88,
+                                    lineNumber: 93,
                                     columnNumber: 484
                                 }, this),
                                 label: "Align right",
                                 action: ()=>command("justifyRight")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 88,
+                                lineNumber: 93,
                                 columnNumber: 466
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/editor.tsx",
-                        lineNumber: 88,
+                        lineNumber: 93,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4685,14 +4701,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 89,
+                                    lineNumber: 94,
                                     columnNumber: 53
                                 }, this),
                                 label: "Highlight",
                                 action: ()=>command("hiliteColor", "#F7E8B5")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 89,
+                                lineNumber: 94,
                                 columnNumber: 35
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4700,14 +4716,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 89,
+                                    lineNumber: 94,
                                     columnNumber: 167
                                 }, this),
                                 label: "Add link",
                                 action: makeLink
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 89,
+                                lineNumber: 94,
                                 columnNumber: 149
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4715,14 +4731,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 89,
+                                    lineNumber: 94,
                                     columnNumber: 243
                                 }, this),
                                 label: "Code block",
                                 action: ()=>command("formatBlock", "pre")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 89,
+                                lineNumber: 94,
                                 columnNumber: 225
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(EditorTool, {
@@ -4730,20 +4746,20 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                     size: 16
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/editor.tsx",
-                                    lineNumber: 89,
+                                    lineNumber: 94,
                                     columnNumber: 347
                                 }, this),
                                 label: "Clear formatting",
                                 action: ()=>command("removeFormat")
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 89,
+                                lineNumber: 94,
                                 columnNumber: 329
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/editor.tsx",
-                        lineNumber: 89,
+                        lineNumber: 94,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4753,13 +4769,13 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                                 size: 16
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 90,
+                                lineNumber: 95,
                                 columnNumber: 77
                             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$mic$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Mic$3e$__["Mic"], {
                                 size: 16
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/editor.tsx",
-                                lineNumber: 90,
+                                lineNumber: 95,
                                 columnNumber: 100
                             }, this),
                             label: speechSupported ? listening ? "Stop voice typing" : "Start voice typing" : "Voice typing is not supported in this browser",
@@ -4767,18 +4783,18 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                             active: listening
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/editor.tsx",
-                            lineNumber: 90,
+                            lineNumber: 95,
                             columnNumber: 47
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/editor.tsx",
-                        lineNumber: 90,
+                        lineNumber: 95,
                         columnNumber: 7
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/editor.tsx",
-                lineNumber: 76,
+                lineNumber: 81,
                 columnNumber: 5
             }, this),
             listening && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4788,14 +4804,14 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                         className: "recording-dot"
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/editor.tsx",
-                        lineNumber: 92,
+                        lineNumber: 97,
                         columnNumber: 50
                     }, this),
                     " Listening… speak naturally, and your words will appear on the page."
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/editor.tsx",
-                lineNumber: 92,
+                lineNumber: 97,
                 columnNumber: 19
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4812,7 +4828,7 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                 spellCheck: true
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/editor.tsx",
-                lineNumber: 93,
+                lineNumber: 98,
                 columnNumber: 5
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4822,30 +4838,34 @@ function RichTextEditor({ value, resetKey, onChange, onTranscript }) {
                         children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$utils$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["stripHtml"])(value).trim() ? `${(0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$utils$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["stripHtml"])(value).trim().split(/\s+/).length} words` : "A fresh page"
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/editor.tsx",
-                        lineNumber: 106,
+                        lineNumber: 111,
                         columnNumber: 36
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                         children: speechSupported ? "Voice typing ready" : "Use Chrome or Edge for voice typing"
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/editor.tsx",
-                        lineNumber: 106,
+                        lineNumber: 111,
                         columnNumber: 148
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/editor.tsx",
-                lineNumber: 106,
+                lineNumber: 111,
                 columnNumber: 5
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/memora/editor.tsx",
-        lineNumber: 75,
+        lineNumber: 80,
         columnNumber: 10
     }, this);
 }
-_s(RichTextEditor, "Aw+RbNx9T1DiW9XFUq6M/W578QY=");
+_s(RichTextEditor, "0Uq/CEnX2TvfcrsJVyD1bOUGRTI=", false, function() {
+    return [
+        __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useSyncExternalStore"]
+    ];
+});
 _c1 = RichTextEditor;
 var _c, _c1;
 __turbopack_context__.k.register(_c, "EditorTool");
@@ -4987,7 +5007,6 @@ function Journal() {
                 "Journal.useEffect": ()=>window.clearTimeout(timeout)
             })["Journal.useEffect"];
         // Loading the first page is a one-time empty-selection fallback.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
         }
     }["Journal.useEffect"], [
         entries,
@@ -5170,14 +5189,14 @@ function Journal() {
                                 children: "Your private pages"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 196,
+                                lineNumber: 195,
                                 columnNumber: 57
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
                                 children: "Journal"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 196,
+                                lineNumber: 195,
                                 columnNumber: 102
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -5185,13 +5204,13 @@ function Journal() {
                                 children: "Write freely. Notice patterns. Remember what matters."
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 196,
+                                lineNumber: 195,
                                 columnNumber: 118
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/journal.tsx",
-                        lineNumber: 196,
+                        lineNumber: 195,
                         columnNumber: 52
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -5201,20 +5220,20 @@ function Journal() {
                                 size: 17
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 196,
+                                lineNumber: 195,
                                 columnNumber: 244
                             }, this),
                             " New page"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/journal.tsx",
-                        lineNumber: 196,
+                        lineNumber: 195,
                         columnNumber: 210
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/journal.tsx",
-                lineNumber: 196,
+                lineNumber: 195,
                 columnNumber: 5
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5230,7 +5249,7 @@ function Journal() {
                                         size: 17
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                        lineNumber: 200,
+                                        lineNumber: 199,
                                         columnNumber: 41
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -5240,7 +5259,7 @@ function Journal() {
                                         "aria-label": "Search journal entries"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                        lineNumber: 200,
+                                        lineNumber: 199,
                                         columnNumber: 61
                                     }, this),
                                     search && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -5250,18 +5269,18 @@ function Journal() {
                                             size: 15
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                            lineNumber: 200,
+                                            lineNumber: 199,
                                             columnNumber: 281
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                        lineNumber: 200,
+                                        lineNumber: 199,
                                         columnNumber: 217
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 200,
+                                lineNumber: 199,
                                 columnNumber: 9
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5275,7 +5294,7 @@ function Journal() {
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                        lineNumber: 201,
+                                        lineNumber: 200,
                                         columnNumber: 45
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -5287,20 +5306,20 @@ function Journal() {
                                                 fill: favoritesOnly ? "currentColor" : "none"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                                lineNumber: 201,
+                                                lineNumber: 200,
                                                 columnNumber: 211
                                             }, this),
                                             " Favorites"
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                        lineNumber: 201,
+                                        lineNumber: 200,
                                         columnNumber: 112
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 201,
+                                lineNumber: 200,
                                 columnNumber: 9
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5322,7 +5341,7 @@ function Journal() {
                                                             children: new Date(`${entry.entryDate}T12:00:00`).getDate()
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 206,
+                                                            lineNumber: 205,
                                                             columnNumber: 52
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
@@ -5331,13 +5350,13 @@ function Journal() {
                                                             }).format(new Date(`${entry.entryDate}T12:00:00`))
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 206,
+                                                            lineNumber: 205,
                                                             columnNumber: 120
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 206,
+                                                    lineNumber: 205,
                                                     columnNumber: 15
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -5347,14 +5366,14 @@ function Journal() {
                                                             children: entry.title || "Untitled page"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 207,
+                                                            lineNumber: 206,
                                                             columnNumber: 52
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                             children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$utils$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["excerpt"])(entry.plainText, 64) || "No words yet…"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 207,
+                                                            lineNumber: 206,
                                                             columnNumber: 101
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
@@ -5368,25 +5387,25 @@ function Journal() {
                                                                     fill: "currentColor"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                                    lineNumber: 207,
+                                                                    lineNumber: 206,
                                                                     columnNumber: 233
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 207,
+                                                            lineNumber: 206,
                                                             columnNumber: 163
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 207,
+                                                    lineNumber: 206,
                                                     columnNumber: 15
                                                 }, this)
                                             ]
                                         }, entry.id, true, {
                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                            lineNumber: 205,
+                                            lineNumber: 204,
                                             columnNumber: 20
                                         }, this);
                                     }),
@@ -5397,32 +5416,32 @@ function Journal() {
                                                 size: 22
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                                lineNumber: 210,
+                                                lineNumber: 209,
                                                 columnNumber: 68
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                                 children: search ? "No pages match your search." : "No pages here yet."
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                                lineNumber: 210,
+                                                lineNumber: 209,
                                                 columnNumber: 88
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                        lineNumber: 210,
+                                        lineNumber: 209,
                                         columnNumber: 32
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 202,
+                                lineNumber: 201,
                                 columnNumber: 9
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/journal.tsx",
-                        lineNumber: 199,
+                        lineNumber: 198,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
@@ -5432,7 +5451,7 @@ function Journal() {
                                 size: 30
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 215,
+                                lineNumber: 214,
                                 columnNumber: 42
                             }, this),
                             title: "A page for this moment",
@@ -5444,19 +5463,19 @@ function Journal() {
                                         size: 16
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                        lineNumber: 215,
+                                        lineNumber: 214,
                                         columnNumber: 205
                                     }, this),
                                     " Start writing"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 215,
+                                lineNumber: 214,
                                 columnNumber: 171
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/journal.tsx",
-                            lineNumber: 215,
+                            lineNumber: 214,
                             columnNumber: 24
                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
                             children: [
@@ -5471,14 +5490,14 @@ function Journal() {
                                                     size: 17
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 217,
+                                                    lineNumber: 216,
                                                     columnNumber: 84
                                                 }, this),
                                                 " All pages"
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                            lineNumber: 217,
+                                            lineNumber: 216,
                                             columnNumber: 13
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5489,7 +5508,7 @@ function Journal() {
                                                         size: 14
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                                        lineNumber: 218,
+                                                        lineNumber: 217,
                                                         columnNumber: 78
                                                     }, this),
                                                     " Saved at ",
@@ -5497,7 +5516,7 @@ function Journal() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                                lineNumber: 218,
+                                                lineNumber: 217,
                                                 columnNumber: 76
                                             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
                                                 children: [
@@ -5505,19 +5524,19 @@ function Journal() {
                                                         className: "privacy-dot"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                                        lineNumber: 218,
+                                                        lineNumber: 217,
                                                         columnNumber: 126
                                                     }, this),
                                                     " Private & secure"
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                                lineNumber: 218,
+                                                lineNumber: 217,
                                                 columnNumber: 124
                                             }, this)
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                            lineNumber: 218,
+                                            lineNumber: 217,
                                             columnNumber: 13
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5532,12 +5551,12 @@ function Journal() {
                                                         color: isFavorite ? "#D77D72" : "currentColor"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                                        lineNumber: 220,
+                                                        lineNumber: 219,
                                                         columnNumber: 136
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 220,
+                                                    lineNumber: 219,
                                                     columnNumber: 15
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["IconButton"], {
@@ -5547,12 +5566,12 @@ function Journal() {
                                                         size: 17
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                                        lineNumber: 221,
+                                                        lineNumber: 220,
                                                         columnNumber: 69
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 221,
+                                                    lineNumber: 220,
                                                     columnNumber: 15
                                                 }, this),
                                                 typeof activeId === "number" && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["IconButton"], {
@@ -5562,12 +5581,12 @@ function Journal() {
                                                         size: 17
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                                        lineNumber: 222,
+                                                        lineNumber: 221,
                                                         columnNumber: 116
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 222,
+                                                    lineNumber: 221,
                                                     columnNumber: 48
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -5577,19 +5596,19 @@ function Journal() {
                                                     children: saving ? "Saving…" : "Save page"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 223,
+                                                    lineNumber: 222,
                                                     columnNumber: 15
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                            lineNumber: 219,
+                                            lineNumber: 218,
                                             columnNumber: 13
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                    lineNumber: 216,
+                                    lineNumber: 215,
                                     columnNumber: 11
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5606,7 +5625,7 @@ function Journal() {
                                                     "aria-label": "Entry date"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 228,
+                                                    lineNumber: 227,
                                                     columnNumber: 15
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5619,18 +5638,18 @@ function Journal() {
                                                             children: item.emoji
                                                         }, item.id, false, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 229,
+                                                            lineNumber: 228,
                                                             columnNumber: 99
                                                         }, this))
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 229,
+                                                    lineNumber: 228,
                                                     columnNumber: 15
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                            lineNumber: 227,
+                                            lineNumber: 226,
                                             columnNumber: 13
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5644,7 +5663,7 @@ function Journal() {
                                                     "aria-label": "Entry title"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 230,
                                                     columnNumber: 40
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["IconButton"], {
@@ -5655,18 +5674,18 @@ function Journal() {
                                                         size: 18
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                                        lineNumber: 231,
+                                                        lineNumber: 230,
                                                         columnNumber: 314
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 230,
                                                     columnNumber: 207
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                            lineNumber: 231,
+                                            lineNumber: 230,
                                             columnNumber: 13
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5676,7 +5695,7 @@ function Journal() {
                                                     size: 14
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 232,
+                                                    lineNumber: 231,
                                                     columnNumber: 45
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -5686,13 +5705,13 @@ function Journal() {
                                                     "aria-label": "Entry location"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 232,
+                                                    lineNumber: 231,
                                                     columnNumber: 65
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                            lineNumber: 232,
+                                            lineNumber: 231,
                                             columnNumber: 13
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$editor$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["RichTextEditor"], {
@@ -5701,7 +5720,7 @@ function Journal() {
                                             onChange: setContent
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                            lineNumber: 233,
+                                            lineNumber: 232,
                                             columnNumber: 13
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5714,7 +5733,7 @@ function Journal() {
                                                             size: 15
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 235,
+                                                            lineNumber: 234,
                                                             columnNumber: 43
                                                         }, this),
                                                         tags.map((tag)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -5729,18 +5748,18 @@ function Journal() {
                                                                             size: 11
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                                            lineNumber: 235,
+                                                                            lineNumber: 234,
                                                                             columnNumber: 220
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                                                        lineNumber: 235,
+                                                                        lineNumber: 234,
                                                                         columnNumber: 122
                                                                     }, this)
                                                                 ]
                                                             }, tag, true, {
                                                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                                                lineNumber: 235,
+                                                                lineNumber: 234,
                                                                 columnNumber: 79
                                                             }, this)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -5756,13 +5775,13 @@ function Journal() {
                                                             placeholder: tags.length ? "Add tag" : "Add a tag…"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 235,
+                                                            lineNumber: 234,
                                                             columnNumber: 253
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 235,
+                                                    lineNumber: 234,
                                                     columnNumber: 15
                                                 }, this),
                                                 insight && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5772,7 +5791,7 @@ function Journal() {
                                                             size: 14
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 236,
+                                                            lineNumber: 235,
                                                             columnNumber: 56
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -5781,7 +5800,7 @@ function Journal() {
                                                                     children: insight.engine
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                                    lineNumber: 236,
+                                                                    lineNumber: 235,
                                                                     columnNumber: 79
                                                                 }, this),
                                                                 " · ",
@@ -5792,26 +5811,26 @@ function Journal() {
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 236,
+                                                            lineNumber: 235,
                                                             columnNumber: 73
                                                         }, this),
                                                         insight.keywords.slice(0, 3).map((word)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Badge"], {
                                                                 children: word
                                                             }, word, false, {
                                                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                                                lineNumber: 236,
+                                                                lineNumber: 235,
                                                                 columnNumber: 221
                                                             }, this))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 236,
+                                                    lineNumber: 235,
                                                     columnNumber: 27
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                            lineNumber: 234,
+                                            lineNumber: 233,
                                             columnNumber: 13
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5823,7 +5842,7 @@ function Journal() {
                                                             size: 17
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 238,
+                                                            lineNumber: 237,
                                                             columnNumber: 54
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -5832,26 +5851,26 @@ function Journal() {
                                                                     children: "Sage can sit with this page"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                                    lineNumber: 238,
+                                                                    lineNumber: 237,
                                                                     columnNumber: 82
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                                                     children: "Get a gentle reflection or polish your words without losing your voice."
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                                    lineNumber: 238,
+                                                                    lineNumber: 237,
                                                                     columnNumber: 126
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 238,
+                                                            lineNumber: 237,
                                                             columnNumber: 76
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 238,
+                                                    lineNumber: 237,
                                                     columnNumber: 49
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5866,7 +5885,7 @@ function Journal() {
                                                                     size: 14
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                                    lineNumber: 238,
+                                                                    lineNumber: 237,
                                                                     columnNumber: 328
                                                                 }, this),
                                                                 " ",
@@ -5874,7 +5893,7 @@ function Journal() {
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 238,
+                                                            lineNumber: 237,
                                                             columnNumber: 230
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -5887,7 +5906,7 @@ function Journal() {
                                                                     size: 14
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                                    lineNumber: 238,
+                                                                    lineNumber: 237,
                                                                     columnNumber: 513
                                                                 }, this),
                                                                 " ",
@@ -5895,42 +5914,42 @@ function Journal() {
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                                            lineNumber: 238,
+                                                            lineNumber: 237,
                                                             columnNumber: 420
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                                    lineNumber: 238,
+                                                    lineNumber: 237,
                                                     columnNumber: 225
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/journal.tsx",
-                                            lineNumber: 238,
+                                            lineNumber: 237,
                                             columnNumber: 13
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                    lineNumber: 226,
+                                    lineNumber: 225,
                                     columnNumber: 11
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/memora/journal.tsx",
-                            lineNumber: 215,
+                            lineNumber: 214,
                             columnNumber: 256
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/journal.tsx",
-                        lineNumber: 214,
+                        lineNumber: 213,
                         columnNumber: 7
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/journal.tsx",
-                lineNumber: 198,
+                lineNumber: 197,
                 columnNumber: 5
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Modal"], {
@@ -5946,7 +5965,7 @@ function Journal() {
                                 size: 22
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 244,
+                                lineNumber: 243,
                                 columnNumber: 175
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5954,18 +5973,18 @@ function Journal() {
                                         children: paragraph
                                     }, index, false, {
                                         fileName: "[project]/src/components/memora/journal.tsx",
-                                        lineNumber: 244,
+                                        lineNumber: 243,
                                         columnNumber: 268
                                     }, this))
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 244,
+                                lineNumber: 243,
                                 columnNumber: 197
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/journal.tsx",
-                        lineNumber: 244,
+                        lineNumber: 243,
                         columnNumber: 142
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5977,7 +5996,7 @@ function Journal() {
                                 children: "Close"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 244,
+                                lineNumber: 243,
                                 columnNumber: 343
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -5988,19 +6007,19 @@ function Journal() {
                                 children: "Continue with Sage"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/journal.tsx",
-                                lineNumber: 244,
+                                lineNumber: 243,
                                 columnNumber: 418
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/journal.tsx",
-                        lineNumber: 244,
+                        lineNumber: 243,
                         columnNumber: 312
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/journal.tsx",
-                lineNumber: 244,
+                lineNumber: 243,
                 columnNumber: 5
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Modal"], {
@@ -6017,7 +6036,7 @@ function Journal() {
                             children: "Keep it"
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/journal.tsx",
-                            lineNumber: 245,
+                            lineNumber: 244,
                             columnNumber: 196
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -6028,31 +6047,31 @@ function Journal() {
                                     size: 15
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/journal.tsx",
-                                    lineNumber: 245,
+                                    lineNumber: 244,
                                     columnNumber: 319
                                 }, this),
                                 " Delete page"
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/memora/journal.tsx",
-                            lineNumber: 245,
+                            lineNumber: 244,
                             columnNumber: 277
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/memora/journal.tsx",
-                    lineNumber: 245,
+                    lineNumber: 244,
                     columnNumber: 165
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/journal.tsx",
-                lineNumber: 245,
+                lineNumber: 244,
                 columnNumber: 5
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/memora/journal.tsx",
-        lineNumber: 195,
+        lineNumber: 194,
         columnNumber: 10
     }, this);
 }
@@ -6141,6 +6160,7 @@ function savedToView(book) {
 function BookCover({ book }) {
     _s();
     const [failed, setFailed] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    // eslint-disable-next-line @next/next/no-img-element
     if (book.cover && !failed) return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
         src: book.cover,
         alt: `Cover of ${book.title}`,
@@ -6148,7 +6168,7 @@ function BookCover({ book }) {
         onError: ()=>setFailed(true)
     }, void 0, false, {
         fileName: "[project]/src/components/memora/library.tsx",
-        lineNumber: 37,
+        lineNumber: 38,
         columnNumber: 37
     }, this);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -6158,27 +6178,27 @@ function BookCover({ book }) {
                 size: 34
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 38,
+                lineNumber: 39,
                 columnNumber: 48
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
                 children: book.title
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 38,
+                lineNumber: 39,
                 columnNumber: 70
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                 children: book.authors.join(", ") || "Public-domain classic"
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 38,
+                lineNumber: 39,
                 columnNumber: 99
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/memora/library.tsx",
-        lineNumber: 38,
+        lineNumber: 39,
         columnNumber: 10
     }, this);
 }
@@ -6397,14 +6417,14 @@ function Library() {
                                 children: "Read beyond the ordinary"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 192,
+                                lineNumber: 193,
                                 columnNumber: 42
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
                                 children: "Library"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 192,
+                                lineNumber: 193,
                                 columnNumber: 93
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -6412,13 +6432,13 @@ function Library() {
                                 children: "Search public-domain and openly available books, plus curated reading links."
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 192,
+                                lineNumber: 193,
                                 columnNumber: 109
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 192,
+                        lineNumber: 193,
                         columnNumber: 37
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6430,7 +6450,7 @@ function Library() {
                                 children: adminOpen ? "Close catalog tools" : "Manage catalog"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 192,
+                                lineNumber: 193,
                                 columnNumber: 282
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -6441,7 +6461,7 @@ function Library() {
                                         size: 17
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 192,
+                                        lineNumber: 193,
                                         columnNumber: 550
                                     }, this),
                                     " My library ",
@@ -6450,25 +6470,25 @@ function Library() {
                                         children: books.length
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 192,
+                                        lineNumber: 193,
                                         columnNumber: 586
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 192,
+                                lineNumber: 193,
                                 columnNumber: 420
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 192,
+                        lineNumber: 193,
                         columnNumber: 224
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 192,
+                lineNumber: 193,
                 columnNumber: 5
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
@@ -6482,12 +6502,12 @@ function Library() {
                                     size: 27
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 195,
+                                    lineNumber: 196,
                                     columnNumber: 48
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 195,
+                                lineNumber: 196,
                                 columnNumber: 12
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -6495,27 +6515,27 @@ function Library() {
                                 children: "A world of stories"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 195,
+                                lineNumber: 196,
                                 columnNumber: 79
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
                                 children: "Find a book that feels like it was written for you."
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 195,
+                                lineNumber: 196,
                                 columnNumber: 124
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                 children: "Search Project Gutenberg, Open Library’s public-access editions, and the community-curated catalog. Some books open on their source site."
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 195,
+                                lineNumber: 196,
                                 columnNumber: 184
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 195,
+                        lineNumber: 196,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -6526,7 +6546,7 @@ function Library() {
                                 size: 20
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 196,
+                                lineNumber: 197,
                                 columnNumber: 55
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -6536,7 +6556,7 @@ function Library() {
                                 "aria-label": "Search books"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 196,
+                                lineNumber: 197,
                                 columnNumber: 75
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -6544,13 +6564,13 @@ function Library() {
                                 children: "Search"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 196,
+                                lineNumber: 197,
                                 columnNumber: 220
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 196,
+                        lineNumber: 197,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$book$2d$open$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__BookOpen$3e$__["BookOpen"], {
@@ -6558,13 +6578,13 @@ function Library() {
                         strokeWidth: 0.7
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 197,
+                        lineNumber: 198,
                         columnNumber: 7
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 194,
+                lineNumber: 195,
                 columnNumber: 5
             }, this),
             user?.isAdmin && adminOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Card"], {
@@ -6577,27 +6597,27 @@ function Library() {
                                 children: "Administrator"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 201,
+                                lineNumber: 202,
                                 columnNumber: 12
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
                                 children: "Curate the shared library"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 201,
+                                lineNumber: 202,
                                 columnNumber: 52
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                 children: "Add books only when they are public domain, openly licensed, or you have permission to share them. Readers open your authorized reading or PDF link directly."
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 201,
+                                lineNumber: 202,
                                 columnNumber: 86
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 201,
+                        lineNumber: 202,
                         columnNumber: 7
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -6616,12 +6636,12 @@ function Library() {
                                         })
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 203,
+                                    lineNumber: 204,
                                     columnNumber: 35
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 203,
+                                lineNumber: 204,
                                 columnNumber: 9
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Field"], {
@@ -6635,12 +6655,12 @@ function Library() {
                                         })
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 204,
+                                    lineNumber: 205,
                                     columnNumber: 31
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 204,
+                                lineNumber: 205,
                                 columnNumber: 9
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Field"], {
@@ -6656,12 +6676,12 @@ function Library() {
                                         })
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 205,
+                                    lineNumber: 206,
                                     columnNumber: 54
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 205,
+                                lineNumber: 206,
                                 columnNumber: 9
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Field"], {
@@ -6677,12 +6697,12 @@ function Library() {
                                         })
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 206,
+                                    lineNumber: 207,
                                     columnNumber: 51
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 206,
+                                lineNumber: 207,
                                 columnNumber: 9
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Field"], {
@@ -6697,12 +6717,12 @@ function Library() {
                                         })
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 207,
+                                    lineNumber: 208,
                                     columnNumber: 51
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 207,
+                                lineNumber: 208,
                                 columnNumber: 9
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Field"], {
@@ -6718,12 +6738,12 @@ function Library() {
                                         })
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 208,
+                                    lineNumber: 209,
                                     columnNumber: 37
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 208,
+                                lineNumber: 209,
                                 columnNumber: 9
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -6732,13 +6752,13 @@ function Library() {
                                 children: adminSaving ? "Adding…" : "Add to shared catalog"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 209,
+                                lineNumber: 210,
                                 columnNumber: 9
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 202,
+                        lineNumber: 203,
                         columnNumber: 7
                     }, this),
                     adminBooks.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6751,7 +6771,7 @@ function Library() {
                                                 children: book.title
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/memora/library.tsx",
-                                                lineNumber: 211,
+                                                lineNumber: 212,
                                                 columnNumber: 117
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
@@ -6762,13 +6782,13 @@ function Library() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/memora/library.tsx",
-                                                lineNumber: 211,
+                                                lineNumber: 212,
                                                 columnNumber: 146
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 211,
+                                        lineNumber: 212,
                                         columnNumber: 111
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -6778,29 +6798,29 @@ function Library() {
                                             size: 15
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 211,
+                                            lineNumber: 212,
                                             columnNumber: 287
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 211,
+                                        lineNumber: 212,
                                         columnNumber: 197
                                     }, this)
                                 ]
                             }, book.id, true, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 211,
+                                lineNumber: 212,
                                 columnNumber: 92
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 211,
+                        lineNumber: 212,
                         columnNumber: 33
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 200,
+                lineNumber: 201,
                 columnNumber: 36
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6814,14 +6834,14 @@ function Library() {
                                 size: 15
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 214,
+                                lineNumber: 215,
                                 columnNumber: 125
                             }, this),
                             " Discover"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 214,
+                        lineNumber: 215,
                         columnNumber: 35
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -6832,14 +6852,14 @@ function Library() {
                                 size: 15
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 214,
+                                lineNumber: 215,
                                 columnNumber: 253
                             }, this),
                             " My library"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 214,
+                        lineNumber: 215,
                         columnNumber: 165
                     }, this),
                     offline && tab === "discover" && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -6847,13 +6867,13 @@ function Library() {
                         children: "Showing our offline classics collection"
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 214,
+                        lineNumber: 215,
                         columnNumber: 331
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 214,
+                lineNumber: 215,
                 columnNumber: 5
             }, this),
             tab === "discover" && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6864,12 +6884,12 @@ function Library() {
                         children: item
                     }, item, false, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 216,
+                        lineNumber: 217,
                         columnNumber: 77
                     }, this))
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 216,
+                lineNumber: 217,
                 columnNumber: 28
             }, this),
             tab === "discover" && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6879,20 +6899,20 @@ function Library() {
                         children: loading ? "Searching the shelves…" : `${count.toLocaleString()} books found${activeQuery ? ` for “${activeQuery}”` : topic !== "All" ? ` in ${topic}` : " · timeless favorites"}`
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 218,
+                        lineNumber: 219,
                         columnNumber: 58
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                         children: "Full text · Free · Legal"
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 218,
+                        lineNumber: 219,
                         columnNumber: 250
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 218,
+                lineNumber: 219,
                 columnNumber: 28
             }, this),
             loading && tab === "discover" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6904,28 +6924,28 @@ function Library() {
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {}, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 220,
+                                lineNumber: 221,
                                 columnNumber: 153
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {}, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 220,
+                                lineNumber: 221,
                                 columnNumber: 160
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {}, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 220,
+                                lineNumber: 221,
                                 columnNumber: 168
                             }, this)
                         ]
                     }, index, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 220,
+                        lineNumber: 221,
                         columnNumber: 110
                     }, this))
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 220,
+                lineNumber: 221,
                 columnNumber: 38
             }, this) : displayedBooks.length ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "book-grid",
@@ -6938,14 +6958,15 @@ function Library() {
                                 className: "book-cover-wrap",
                                 onClick: ()=>setSelected(book),
                                 children: [
-                                    book.cover ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                                    book.cover ? // eslint-disable-next-line @next/next/no-img-element
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
                                         src: book.cover,
                                         alt: `Cover of ${book.title}`,
                                         loading: "lazy"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 223,
-                                        columnNumber: 93
+                                        lineNumber: 226,
+                                        columnNumber: 11
                                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         className: "book-cover-fallback",
                                         children: [
@@ -6953,40 +6974,40 @@ function Library() {
                                                 size: 34
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/memora/library.tsx",
-                                                lineNumber: 223,
-                                                columnNumber: 204
+                                                lineNumber: 227,
+                                                columnNumber: 51
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
                                                 children: book.title
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/memora/library.tsx",
-                                                lineNumber: 223,
-                                                columnNumber: 226
+                                                lineNumber: 227,
+                                                columnNumber: 73
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                                 children: book.authors.join(", ")
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/memora/library.tsx",
-                                                lineNumber: 223,
-                                                columnNumber: 255
+                                                lineNumber: 227,
+                                                columnNumber: 102
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 223,
-                                        columnNumber: 166
+                                        lineNumber: 227,
+                                        columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         className: "book-cover-shine"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 223,
-                                        columnNumber: 303
+                                        lineNumber: 227,
+                                        columnNumber: 150
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 223,
+                                lineNumber: 224,
                                 columnNumber: 9
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6998,19 +7019,19 @@ function Library() {
                                             children: book.title
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 224,
+                                            lineNumber: 228,
                                             columnNumber: 83
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 224,
+                                        lineNumber: 228,
                                         columnNumber: 41
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         children: book.authors.join(", ") || "Unknown author"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 224,
+                                        lineNumber: 228,
                                         columnNumber: 121
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7022,7 +7043,7 @@ function Library() {
                                                         size: 11
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/memora/library.tsx",
-                                                        lineNumber: 224,
+                                                        lineNumber: 228,
                                                         columnNumber: 245
                                                     }, this),
                                                     " ",
@@ -7031,7 +7052,7 @@ function Library() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/memora/library.tsx",
-                                                lineNumber: 224,
+                                                lineNumber: 228,
                                                 columnNumber: 238
                                             }, this),
                                             saved && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Badge"], {
@@ -7041,20 +7062,20 @@ function Library() {
                                                         size: 10
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/memora/library.tsx",
-                                                        lineNumber: 224,
+                                                        lineNumber: 228,
                                                         columnNumber: 414
                                                     }, this),
                                                     " Saved"
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/memora/library.tsx",
-                                                lineNumber: 224,
+                                                lineNumber: 228,
                                                 columnNumber: 383
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 224,
+                                        lineNumber: 228,
                                         columnNumber: 179
                                     }, this),
                                     saved && book.progress !== undefined && book.progress > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7065,30 +7086,30 @@ function Library() {
                                             }
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 224,
+                                            lineNumber: 228,
                                             columnNumber: 547
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 224,
+                                        lineNumber: 228,
                                         columnNumber: 516
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 224,
+                                lineNumber: 228,
                                 columnNumber: 9
                             }, this)
                         ]
                     }, `${tab}-${book.provider || "gutenberg"}-${book.id}`, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 222,
+                        lineNumber: 223,
                         columnNumber: 14
                     }, this);
                 })
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 220,
+                lineNumber: 221,
                 columnNumber: 218
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Card"], {
                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EmptyState"], {
@@ -7096,7 +7117,7 @@ function Library() {
                         size: 30
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 226,
+                        lineNumber: 230,
                         columnNumber: 41
                     }, this),
                     title: tab === "library" ? "Your shelf is waiting" : "No books found on this shelf",
@@ -7106,17 +7127,17 @@ function Library() {
                         children: tab === "library" ? "Explore books" : "Browse classics"
                     }, void 0, false, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 226,
+                        lineNumber: 230,
                         columnNumber: 326
                     }, this)
                 }, void 0, false, {
                     fileName: "[project]/src/components/memora/library.tsx",
-                    lineNumber: 226,
+                    lineNumber: 230,
                     columnNumber: 23
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 226,
+                lineNumber: 230,
                 columnNumber: 17
             }, this),
             tab === "discover" && !loading && results.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7132,14 +7153,14 @@ function Library() {
                                 size: 15
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 228,
+                                lineNumber: 232,
                                 columnNumber: 187
                             }, this),
                             " Previous"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 228,
+                        lineNumber: 232,
                         columnNumber: 90
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -7150,7 +7171,7 @@ function Library() {
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 228,
+                        lineNumber: 232,
                         columnNumber: 230
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -7164,19 +7185,19 @@ function Library() {
                                 size: 15
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 228,
+                                lineNumber: 232,
                                 columnNumber: 410
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/memora/library.tsx",
-                        lineNumber: 228,
+                        lineNumber: 232,
                         columnNumber: 299
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 228,
+                lineNumber: 232,
                 columnNumber: 62
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Modal"], {
@@ -7193,12 +7214,12 @@ function Library() {
                                 book: selected
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 231,
+                                lineNumber: 235,
                                 columnNumber: 84
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/library.tsx",
-                            lineNumber: 231,
+                            lineNumber: 235,
                             columnNumber: 49
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7209,14 +7230,14 @@ function Library() {
                                     children: selected.offline ? "Included public-domain edition" : selected.provider === "openlibrary" ? "Open Library · public-access edition" : selected.provider === "admin" ? "Curated reading link" : `Project Gutenberg eBook #${selected.id}`
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 231,
+                                    lineNumber: 235,
                                     columnNumber: 153
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
                                     children: selected.title
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 231,
+                                    lineNumber: 235,
                                     columnNumber: 413
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -7227,7 +7248,7 @@ function Library() {
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 231,
+                                    lineNumber: 235,
                                     columnNumber: 438
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7239,20 +7260,20 @@ function Library() {
                                                     children: selected.downloadCount ? `${Math.round(selected.downloadCount / 1000)}k` : "Free"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 235,
                                                     columnNumber: 562
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                                     children: selected.downloadCount ? "readers" : "access"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 235,
                                                     columnNumber: 662
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 231,
+                                            lineNumber: 235,
                                             columnNumber: 556
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -7261,20 +7282,20 @@ function Library() {
                                                     children: selected.languages[0]?.toUpperCase() || "Open"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 235,
                                                     columnNumber: 737
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                                     children: selected.languages.length ? "language" : "edition"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 235,
                                                     columnNumber: 802
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 231,
+                                            lineNumber: 235,
                                             columnNumber: 731
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -7283,26 +7304,26 @@ function Library() {
                                                     children: "Free"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 235,
                                                     columnNumber: 882
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                                     children: "source link"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 235,
                                                     columnNumber: 903
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 231,
+                                            lineNumber: 235,
                                             columnNumber: 876
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 231,
+                                    lineNumber: 235,
                                     columnNumber: 521
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -7310,7 +7331,7 @@ function Library() {
                                     children: selected.subjects.length ? `Available edition with topics including ${selected.subjects.slice(0, 3).join(", ").toLowerCase()}. Confirm regional rights and access terms on the source site.` : "Open the authorized edition from its source. Availability and regional rights are determined by the source provider."
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 231,
+                                    lineNumber: 235,
                                     columnNumber: 942
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7319,12 +7340,12 @@ function Library() {
                                             children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$utils$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["excerpt"])(subject, 35)
                                         }, subject, false, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 231,
+                                            lineNumber: 235,
                                             columnNumber: 1374
                                         }, this))
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 231,
+                                    lineNumber: 235,
                                     columnNumber: 1296
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7340,14 +7361,14 @@ function Library() {
                                                     size: 16
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 235,
                                                     columnNumber: 1601
                                                 }, this),
                                                 " Read full book"
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 231,
+                                            lineNumber: 235,
                                             columnNumber: 1527
                                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("a", {
                                             className: "button button-primary button-md",
@@ -7360,13 +7381,13 @@ function Library() {
                                                     size: 15
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 235,
                                                     columnNumber: 1807
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 231,
+                                            lineNumber: 235,
                                             columnNumber: 1650
                                         }, this),
                                         isSaved(selected) ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -7381,14 +7402,14 @@ function Library() {
                                                     size: 16
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 235,
                                                     columnNumber: 1997
                                                 }, this),
                                                 " Saved to library"
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 231,
+                                            lineNumber: 235,
                                             columnNumber: 1859
                                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
                                             variant: "secondary",
@@ -7400,20 +7421,20 @@ function Library() {
                                                     size: 16
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 231,
+                                                    lineNumber: 235,
                                                     columnNumber: 2118
                                                 }, this),
                                                 " Add to library"
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 231,
+                                            lineNumber: 235,
                                             columnNumber: 2045
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 231,
+                                    lineNumber: 235,
                                     columnNumber: 1433
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("a", {
@@ -7427,30 +7448,30 @@ function Library() {
                                             size: 13
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 231,
+                                            lineNumber: 235,
                                             columnNumber: 2344
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 231,
+                                    lineNumber: 235,
                                     columnNumber: 2173
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/memora/library.tsx",
-                            lineNumber: 231,
+                            lineNumber: 235,
                             columnNumber: 119
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/memora/library.tsx",
-                    lineNumber: 231,
+                    lineNumber: 235,
                     columnNumber: 20
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 230,
+                lineNumber: 234,
                 columnNumber: 5
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Modal"], {
@@ -7471,7 +7492,7 @@ function Library() {
                                             size: 18
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 236,
+                                            lineNumber: 240,
                                             columnNumber: 75
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -7480,26 +7501,26 @@ function Library() {
                                                     children: reader.title
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 236,
+                                                    lineNumber: 240,
                                                     columnNumber: 103
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                                     children: reader.authors.join(", ")
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 236,
+                                                    lineNumber: 240,
                                                     columnNumber: 134
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 236,
+                                            lineNumber: 240,
                                             columnNumber: 97
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 236,
+                                    lineNumber: 240,
                                     columnNumber: 41
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7512,7 +7533,7 @@ function Library() {
                                                     size: 14
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 236,
+                                                    lineNumber: 240,
                                                     columnNumber: 260
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["IconButton"], {
@@ -7522,19 +7543,19 @@ function Library() {
                                                         size: 14
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/memora/library.tsx",
-                                                        lineNumber: 236,
+                                                        lineNumber: 240,
                                                         columnNumber: 367
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 236,
+                                                    lineNumber: 240,
                                                     columnNumber: 278
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                     children: fontSize
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 236,
+                                                    lineNumber: 240,
                                                     columnNumber: 399
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["IconButton"], {
@@ -7544,18 +7565,18 @@ function Library() {
                                                         size: 14
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/memora/library.tsx",
-                                                        lineNumber: 236,
+                                                        lineNumber: 240,
                                                         columnNumber: 510
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 236,
+                                                    lineNumber: 240,
                                                     columnNumber: 422
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 236,
+                                            lineNumber: 240,
                                             columnNumber: 222
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
@@ -7569,7 +7590,7 @@ function Library() {
                                                     children: "Paper"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 236,
+                                                    lineNumber: 240,
                                                     columnNumber: 697
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -7577,7 +7598,7 @@ function Library() {
                                                     children: "Sepia"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 236,
+                                                    lineNumber: 240,
                                                     columnNumber: 733
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -7585,25 +7606,25 @@ function Library() {
                                                     children: "Night"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/memora/library.tsx",
-                                                    lineNumber: 236,
+                                                    lineNumber: 240,
                                                     columnNumber: 769
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/memora/library.tsx",
-                                            lineNumber: 236,
+                                            lineNumber: 240,
                                             columnNumber: 547
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 236,
+                                    lineNumber: 240,
                                     columnNumber: 189
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/memora/library.tsx",
-                            lineNumber: 236,
+                            lineNumber: 240,
                             columnNumber: 9
                         }, this),
                         readerLoading ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7614,34 +7635,34 @@ function Library() {
                                     size: 30
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 237,
+                                    lineNumber: 241,
                                     columnNumber: 58
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
                                     children: "Opening the book…"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 237,
+                                    lineNumber: 241,
                                     columnNumber: 101
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                     children: "Fetching the complete text from Project Gutenberg."
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 237,
+                                    lineNumber: 241,
                                     columnNumber: 127
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/memora/library.tsx",
-                            lineNumber: 237,
+                            lineNumber: 241,
                             columnNumber: 26
                         }, this) : readerError ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EmptyState"], {
                             icon: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$book$2d$open$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__BookOpen$3e$__["BookOpen"], {
                                 size: 30
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 237,
+                                lineNumber: 241,
                                 columnNumber: 225
                             }, this),
                             title: "This edition needs another door",
@@ -7657,18 +7678,18 @@ function Library() {
                                         size: 15
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/memora/library.tsx",
-                                        lineNumber: 237,
+                                        lineNumber: 241,
                                         columnNumber: 508
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 237,
+                                lineNumber: 241,
                                 columnNumber: 323
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/library.tsx",
-                            lineNumber: 237,
+                            lineNumber: 241,
                             columnNumber: 207
                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                             className: "reader-content",
@@ -7683,12 +7704,12 @@ function Library() {
                                 children: readerText
                             }, void 0, false, {
                                 fileName: "[project]/src/components/memora/library.tsx",
-                                lineNumber: 237,
+                                lineNumber: 241,
                                 columnNumber: 825
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/memora/library.tsx",
-                            lineNumber: 237,
+                            lineNumber: 241,
                             columnNumber: 545
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7701,7 +7722,7 @@ function Library() {
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 238,
+                                    lineNumber: 242,
                                     columnNumber: 40
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -7713,7 +7734,7 @@ function Library() {
                                     "aria-label": "Reading progress"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 238,
+                                    lineNumber: 242,
                                     columnNumber: 93
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$memora$2f$ui$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -7723,30 +7744,30 @@ function Library() {
                                     children: isSaved(reader) || reader.savedId ? "Save progress" : "Add to library to track"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/memora/library.tsx",
-                                    lineNumber: 238,
+                                    lineNumber: 242,
                                     columnNumber: 242
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/memora/library.tsx",
-                            lineNumber: 238,
+                            lineNumber: 242,
                             columnNumber: 9
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/memora/library.tsx",
-                    lineNumber: 235,
+                    lineNumber: 239,
                     columnNumber: 18
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/components/memora/library.tsx",
-                lineNumber: 234,
+                lineNumber: 238,
                 columnNumber: 5
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/memora/library.tsx",
-        lineNumber: 191,
+        lineNumber: 192,
         columnNumber: 10
     }, this);
 }

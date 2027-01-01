@@ -1,5 +1,6 @@
 import { execFile, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 
@@ -19,10 +20,16 @@ export type CppAnalysis = {
 };
 
 async function findEngine() {
-  const bundled = path.join(process.cwd(), "cpp", "lifeos_engine");
+  const exe = process.platform === "win32" ? ".exe" : "";
+  const bundled = path.join(process.cwd(), "cpp", `lifeos_engine${exe}`);
   if (existsSync(bundled)) return bundled;
 
-  const temporary = path.join("/tmp", "memora_lifeos_engine");
+  if (exe) {
+    const bundledNoExt = path.join(process.cwd(), "cpp", "lifeos_engine");
+    if (existsSync(bundledNoExt)) return bundledNoExt;
+  }
+
+  const temporary = path.join(os.tmpdir(), `memora_lifeos_engine${exe}`);
   if (existsSync(temporary)) return temporary;
 
   const source = path.join(process.cwd(), "cpp", "lifeos_engine.cpp");

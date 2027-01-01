@@ -93,7 +93,6 @@ export function Journal() {
     const timeout = window.setTimeout(() => loadEntry(entries[0]), 0);
     return () => window.clearTimeout(timeout);
     // Loading the first page is a one-time empty-selection fallback.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries, editorRequest, activeId]);
 
   useEffect(() => {

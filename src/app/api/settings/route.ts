@@ -3,6 +3,8 @@ import { db } from "@/db";
 import { appSettings } from "@/db/schema";
 import { getCurrentUser, unauthorized } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return unauthorized();
