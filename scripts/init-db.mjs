@@ -1,8 +1,21 @@
+import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import pg from "pg";
 
 const { Pool } = pg;
+
+if (!process.env.DATABASE_URL) {
+  const envPath = path.join(process.cwd(), ".env");
+  if (existsSync(envPath)) {
+    for (const line of readFileSync(envPath, "utf8").split(/\r?\n/)) {
+      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+      if (match && !process.env[match[1]]) {
+        process.env[match[1]] = match[2].replace(/^['"]|['"]$/g, "");
+      }
+    }
+  }
+}
 
 const databaseUrl =
   process.env.DATABASE_URL ??
