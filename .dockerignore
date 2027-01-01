@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.vscode
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+cpp/build
+cpp/lifeos_engine
+cpp/lifeos_engine.exe
+README.md

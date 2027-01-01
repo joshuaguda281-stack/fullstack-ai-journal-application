@@ -6,7 +6,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:init": "node scripts/init-db.mjs"
   },
   "dependencies": {
     "@types/leaflet": "^1.9.23",

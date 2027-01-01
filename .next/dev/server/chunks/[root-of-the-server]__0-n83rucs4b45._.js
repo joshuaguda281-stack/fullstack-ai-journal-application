@@ -482,7 +482,7 @@ async function setSessionCookie(session) {
     (await (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$headers$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["cookies"])()).set(SESSION_COOKIE, session.token, {
         httpOnly: true,
         sameSite: "lax",
-        secure: ("TURBOPACK compile-time value", "development") === "production",
+        secure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === "true" : ("TURBOPACK compile-time value", "development") === "production",
         path: "/",
         maxAge: SESSION_DURATION_SECONDS,
         expires: session.expiresAt
