@@ -21,9 +21,9 @@ function savedToView(book: SavedBook): BookView {
     subjects: book.subjects,
     downloadCount: 0,
     languages: [],
-    textUrl: provider === "gutenberg" ? book.readUrl : null,
+    textUrl: provider === "gutenberg" || provider === "offline" ? book.readUrl : null,
     htmlUrl: null,
-    externalUrl: provider === "admin" ? book.readUrl || undefined : undefined,
+    externalUrl: provider === "admin" || provider === "internetarchive" || provider === "openlibrary" ? book.readUrl || undefined : undefined,
     formats: book.formats as Record<string, string>,
     progress: book.progress,
     sourceUrl: book.sourceUrl || `https://www.gutenberg.org/ebooks/${book.gutenbergId}`,
@@ -48,6 +48,7 @@ export function Library() {
   const [page, setPage] = useState(1);
   const [results, setResults] = useState<LibraryBook[]>([]);
   const [count, setCount] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
   const [selected, setSelected] = useState<BookView | null>(null);
@@ -74,8 +75,14 @@ export function Library() {
       if (!response.ok) throw new Error(data.error || "The book catalog is unavailable right now.");
       setResults(data.books || []);
       setCount(data.count || 0);
+      setHasMore(Boolean(data.hasMore));
       setOffline(Boolean(data.offline));
-    } catch { toast("The book catalog is unavailable right now.", "error"); }
+    } catch (error) {
+      setResults([]);
+      setCount(0);
+      setHasMore(false);
+      toast(error instanceof Error ? error.message : "The book catalog is unavailable right now.", "error");
+    }
     setLoading(false);
   }, [toast]);
 
@@ -94,15 +101,19 @@ export function Library() {
 
   function search(event?: React.FormEvent) {
     event?.preventDefault();
-    setActiveQuery(query);
+    const nextQuery = query.trim();
+    setActiveQuery(nextQuery);
+    setTopic("All");
     setPage(1);
-    void loadBooks(query, topic, 1);
+    void loadBooks(nextQuery, "All", 1);
   }
 
   function chooseTopic(nextTopic: string) {
     setTopic(nextTopic);
+    setQuery("");
+    setActiveQuery("");
     setPage(1);
-    void loadBooks(activeQuery, nextTopic, 1);
+    void loadBooks("", nextTopic, 1);
   }
 
   function changePage(next: number) {
@@ -193,7 +204,7 @@ export function Library() {
     <header className="page-header"><div><p className="eyebrow">Read beyond the ordinary</p><h1>Library</h1><p className="page-subtitle">Search public-domain and openly available books, plus curated reading links.</p></div><div className="library-header-actions">{user?.isAdmin && <Button variant="secondary" onClick={() => setAdminOpen((open) => !open)}>{adminOpen ? "Close catalog tools" : "Manage catalog"}</Button>}<Button variant={tab === "library" ? "primary" : "secondary"} onClick={() => setTab(tab === "discover" ? "library" : "discover")}><BookMarked size={17} /> My library <Badge className="count-badge">{books.length}</Badge></Button></div></header>
 
     <section className="library-hero">
-      <div><span className="library-hero-icon"><LibraryBig size={27} /></span><p className="eyebrow">A world of stories</p><h2>Find a book that feels like it was written for you.</h2><p>Search Project Gutenberg, Open Library’s public-access editions, and the community-curated catalog. Some books open on their source site.</p></div>
+      <div><span className="library-hero-icon"><LibraryBig size={27} /></span><p className="eyebrow">A world of stories</p><h2>Find a book that feels like it was written for you.</h2><p>Search local offline classics, Project Gutenberg, Open Library, and Internet Archive public-domain &amp; open-license books (including free PDFs).</p></div>
       <form className="book-search" onSubmit={search}><Search size={20} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search titles, authors, ideas…" aria-label="Search books" /><Button type="submit">Search</Button></form>
       <BookOpen className="library-watermark" strokeWidth={0.7} />
     </section>
@@ -221,18 +232,15 @@ export function Library() {
     {loading && tab === "discover" ? <div className="book-grid">{Array.from({ length: 8 }).map((_, index) => <div className="book-skeleton" key={index}><div /><span /><small /></div>)}</div> : displayedBooks.length ? <div className="book-grid">{displayedBooks.map((book) => {
       const saved = "savedId" in book ? books.find((item) => item.id === book.savedId) : isSaved(book);
       return <article className="book-card" key={`${tab}-${book.provider || "gutenberg"}-${book.id}`}>
-        <button className="book-cover-wrap" onClick={() => setSelected(book)}>{book.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={book.cover} alt={`Cover of ${book.title}`} loading="lazy" />
-        ) : <span className="book-cover-fallback"><BookOpen size={34} /><strong>{book.title}</strong><small>{book.authors.join(", ")}</small></span>}<span className="book-cover-shine" /></button>
+        <button className="book-cover-wrap" onClick={() => setSelected(book)}><BookCover book={book} /><span className="book-cover-shine" /></button>
         <div className="book-card-info"><button onClick={() => setSelected(book)}><strong>{book.title}</strong></button><span>{book.authors.join(", ") || "Unknown author"}</span><div className="book-card-meta">{book.downloadCount > 0 && <small><Star size={11} /> {book.downloadCount > 1000 ? `${Math.round(book.downloadCount / 1000)}k` : book.downloadCount} reads</small>}{saved && <Badge className="saved-badge"><Check size={10} /> Saved</Badge>}</div>{saved && book.progress !== undefined && book.progress > 0 && <div className="book-progress"><span style={{ width: `${book.progress}%` }} /></div>}</div>
       </article>;
     })}</div> : <Card><EmptyState icon={<BookMarked size={30} />} title={tab === "library" ? "Your shelf is waiting" : "No books found on this shelf"} description={tab === "library" ? "Save books while you explore, and they’ll be right here when you’re ready to read." : "Try a different title, author, or subject."} action={<Button onClick={() => tab === "library" ? setTab("discover") : chooseTopic("All")}>{tab === "library" ? "Explore books" : "Browse classics"}</Button>} /></Card>}
 
-    {tab === "discover" && !loading && results.length > 0 && <div className="pagination"><Button variant="secondary" size="sm" disabled={page === 1} onClick={() => changePage(page - 1)}><ChevronLeft size={15} /> Previous</Button><span>Page {page}{count ? ` of ${Math.ceil(count / 32)}` : ""}</span><Button variant="secondary" size="sm" disabled={results.length < 32} onClick={() => changePage(page + 1)}>Next <ChevronRight size={15} /></Button></div>}
+    {tab === "discover" && !loading && results.length > 0 && <div className="pagination"><Button variant="secondary" size="sm" disabled={page === 1} onClick={() => changePage(page - 1)}><ChevronLeft size={15} /> Previous</Button><span>Page {page}{count ? ` of ${Math.max(1, Math.ceil(count / 32))}` : ""}</span><Button variant="secondary" size="sm" disabled={!hasMore} onClick={() => changePage(page + 1)}>Next <ChevronRight size={15} /></Button></div>}
 
     <Modal open={Boolean(selected)} onClose={() => setSelected(null)} title="Book details" wide>
-      {selected && <div className="book-detail"><div className="book-detail-cover"><BookCover book={selected} /></div><div className="book-detail-copy"><p className="eyebrow">{selected.offline ? "Included public-domain edition" : selected.provider === "openlibrary" ? "Open Library · public-access edition" : selected.provider === "admin" ? "Curated reading link" : `Project Gutenberg eBook #${selected.id}`}</p><h2>{selected.title}</h2><p className="book-author">by {selected.authors.join(", ") || "Unknown author"}</p><div className="book-detail-stats"><span><strong>{selected.downloadCount ? `${Math.round(selected.downloadCount / 1000)}k` : "Free"}</strong><small>{selected.downloadCount ? "readers" : "access"}</small></span><span><strong>{selected.languages[0]?.toUpperCase() || "Open"}</strong><small>{selected.languages.length ? "language" : "edition"}</small></span><span><strong>Free</strong><small>source link</small></span></div><p className="book-detail-description">{selected.subjects.length ? `Available edition with topics including ${selected.subjects.slice(0, 3).join(", ").toLowerCase()}. Confirm regional rights and access terms on the source site.` : "Open the authorized edition from its source. Availability and regional rights are determined by the source provider."}</p><div className="subject-tags">{selected.subjects.slice(0, 5).map((subject) => <Badge key={subject}>{excerpt(subject, 35)}</Badge>)}</div><div className="book-detail-actions">{selected.provider === "gutenberg" || selected.offline ? <Button onClick={() => { setSelected(null); void openReader(selected); }}><BookOpen size={16} /> Read full book</Button> : <a className="button button-primary button-md" href={selected.externalUrl || selected.sourceUrl} target="_blank" rel="noopener noreferrer">Open free edition <ExternalLink size={15} /></a>}{isSaved(selected) ? <Button variant="secondary" onClick={() => { const saved = isSaved(selected); if (saved) void removeBook(saved.id); setSelected(null); }}><Check size={16} /> Saved to library</Button> : <Button variant="secondary" onClick={() => { void saveBook(selected); }}><BookMarked size={16} /> Add to library</Button>}</div><a className="source-link" href={selected.sourceUrl || `https://www.gutenberg.org/ebooks/${selected.id}`} target="_blank" rel="noopener noreferrer">View source and rights <ExternalLink size={13} /></a></div></div>}
+      {selected && <div className="book-detail"><div className="book-detail-cover"><BookCover book={selected} /></div><div className="book-detail-copy"><p className="eyebrow">{selected.offline ? "Included public-domain edition" : selected.provider === "openlibrary" ? "Open Library · public-access edition" : selected.provider === "internetarchive" ? "Internet Archive · free PDF & online reader" : selected.provider === "admin" ? "Curated reading link" : `Project Gutenberg eBook #${selected.id}`}</p><h2>{selected.title}</h2><p className="book-author">by {selected.authors.join(", ") || "Unknown author"}</p><div className="book-detail-stats"><span><strong>{selected.downloadCount ? `${Math.round(selected.downloadCount / 1000)}k` : "Free"}</strong><small>{selected.downloadCount ? "readers" : "access"}</small></span><span><strong>{selected.languages[0]?.toUpperCase() || "Open"}</strong><small>{selected.languages.length ? "language" : "edition"}</small></span><span><strong>{selected.provider === "internetarchive" || selected.formats?.["application/pdf"] ? "PDF" : "Free"}</strong><small>source link</small></span></div><p className="book-detail-description">{selected.subjects.length ? `Available edition with topics including ${selected.subjects.slice(0, 3).join(", ").toLowerCase()}. Confirm regional rights and access terms on the source site.` : "Open the authorized edition from its source. Availability and regional rights are determined by the source provider."}</p><div className="subject-tags">{selected.subjects.slice(0, 5).map((subject) => <Badge key={subject}>{excerpt(subject, 35)}</Badge>)}</div><div className="book-detail-actions">{selected.provider === "gutenberg" || selected.offline ? <Button onClick={() => { setSelected(null); void openReader(selected); }}><BookOpen size={16} /> Read full book</Button> : <a className="button button-primary button-md" href={selected.externalUrl || selected.sourceUrl} target="_blank" rel="noopener noreferrer">{selected.provider === "internetarchive" ? "Open free PDF / reader" : "Open free edition"} <ExternalLink size={15} /></a>}{isSaved(selected) ? <Button variant="secondary" onClick={() => { const saved = isSaved(selected); if (saved) void removeBook(saved.id); setSelected(null); }}><Check size={16} /> Saved to library</Button> : <Button variant="secondary" onClick={() => { void saveBook(selected); }}><BookMarked size={16} /> Add to library</Button>}</div><a className="source-link" href={selected.sourceUrl || `https://www.gutenberg.org/ebooks/${selected.id}`} target="_blank" rel="noopener noreferrer">View source and rights <ExternalLink size={13} /></a></div></div>}
     </Modal>
 
     <Modal open={Boolean(reader)} onClose={closeReader} title={reader?.title || "Reader"} wide>
