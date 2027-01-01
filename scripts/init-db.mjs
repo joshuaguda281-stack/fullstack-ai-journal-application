@@ -38,7 +38,13 @@ async function sleep(ms) {
 
 async function init() {
   const sql = await readFile(schemaPath, "utf8");
-  const pool = new Pool({ connectionString: databaseUrl });
+  const useSsl =
+    process.env.DATABASE_SSL === "true" ||
+    /[?&]sslmode=require\b/i.test(databaseUrl);
+  const pool = new Pool({
+    connectionString: databaseUrl,
+    ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+  });
 
   try {
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {

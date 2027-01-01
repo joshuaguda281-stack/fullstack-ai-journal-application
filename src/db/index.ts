@@ -22,8 +22,13 @@ function getDatabaseUrl() {
 
 function getOrCreatePool(): Pool {
   if (!globalForDb.__arenaNextJsPostgresqlPool) {
+    const connectionString = getDatabaseUrl();
+    const useSsl =
+      process.env.DATABASE_SSL === "true" ||
+      /[?&]sslmode=require\b/i.test(connectionString);
     globalForDb.__arenaNextJsPostgresqlPool = new Pool({
-      connectionString: getDatabaseUrl(),
+      connectionString,
+      ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     });
   }
   return globalForDb.__arenaNextJsPostgresqlPool;
