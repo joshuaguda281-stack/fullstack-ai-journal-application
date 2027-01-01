@@ -1,9 +1,7 @@
-{"timestamp":"00:00:02.501","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:13.907","source":"Server","level":"LOG","message":"○ Compiling / ..."}
-{"timestamp":"00:00:23.731","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
-{"timestamp":"00:00:27.069","source":"Server","level":"ERROR","message":"⨯ Error: DATABASE_URL is required"}
-{"timestamp":"00:01:08.727","source":"Server","level":"ERROR","message":"⨯ Error: DATABASE_URL is required"}
-{"timestamp":"00:01:09.010","source":"Server","level":"ERROR","message":"⨯ Error: DATABASE_URL is required"}
-{"timestamp":"00:01:23.225","source":"Server","level":"ERROR","message":"⨯ Error: DATABASE_URL is required"}
-{"timestamp":"00:08:53.034","source":"Server","level":"ERROR","message":"Error: Failed query: select \"id\", \"title\", \"content\", \"plain_text\", \"entry_date\", \"mood\", \"tags\", \"location\", \"is_favorite\", \"word_count\", \"created_at\", \"updated_at\" from \"entries\" order by \"entries\".\"entry_date\" desc limit $1\nparams: 6"}
-{"timestamp":"00:09:27.369","source":"Server","level":"ERROR","message":"Error: Failed query: select \"id\", \"title\", \"content\", \"plain_text\", \"entry_date\", \"mood\", \"tags\", \"location\", \"is_favorite\", \"word_count\", \"created_at\", \"updated_at\" from \"entries\" order by \"entries\".\"entry_date\" desc limit $1\nparams: 6"}
+{"timestamp":"00:00:19.949","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:23.044","source":"Server","level":"LOG","message":"○ Compiling / ..."}
+{"timestamp":"00:00:55.253","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:00:58.993","source":"Server","level":"ERROR","message":"Error: Failed query: select \"id\", \"title\", \"content\", \"plain_text\", \"entry_date\", \"mood\", \"tags\", \"location\", \"is_favorite\", \"word_count\", \"created_at\", \"updated_at\" from \"entries\" order by \"entries\".\"entry_date\" desc, \"entries\".\"updated_at\" desc\nparams: "}
+{"timestamp":"00:07:07.132","source":"Server","level":"ERROR","message":"SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"}
+{"timestamp":"00:07:28.863","source":"Server","level":"ERROR","message":"SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"}
+{"timestamp":"00:07:29.810","source":"Server","level":"ERROR","message":"SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"}
