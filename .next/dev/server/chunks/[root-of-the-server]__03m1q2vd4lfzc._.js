@@ -219,18 +219,44 @@ var __turbopack_async_dependencies__ = __turbopack_handle_async_dependencies__([
 [__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$node$2d$postgres$2f$driver$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__, __TURBOPACK__imported__module__$5b$externals$5d2f$pg__$5b$external$5d$__$28$pg$2c$__esm_import$2c$__$5b$project$5d2f$node_modules$2f$pg$29$__] = __turbopack_async_dependencies__.then ? (await __turbopack_async_dependencies__)() : __turbopack_async_dependencies__;
 ;
 ;
-const databaseUrl = process.env.DATABASE_URL ?? (("TURBOPACK compile-time falsy", 0) ? "TURBOPACK unreachable" : "postgresql://postgres:postgres@127.0.0.1:5432/app_db");
-if (!databaseUrl) {
-    throw new Error("DATABASE_URL is required");
-}
 const globalForDb = globalThis;
-const pool = globalForDb.__arenaNextJsPostgresqlPool ?? new __TURBOPACK__imported__module__$5b$externals$5d2f$pg__$5b$external$5d$__$28$pg$2c$__esm_import$2c$__$5b$project$5d2f$node_modules$2f$pg$29$__["Pool"]({
-    connectionString: databaseUrl
-});
-if ("TURBOPACK compile-time truthy", 1) {
-    globalForDb.__arenaNextJsPostgresqlPool = pool;
+function getDatabaseUrl() {
+    const databaseUrl = process.env.DATABASE_URL ?? (("TURBOPACK compile-time falsy", 0) ? "TURBOPACK unreachable" : "postgresql://postgres:postgres@127.0.0.1:5432/app_db");
+    if (!databaseUrl) {
+        throw new Error("DATABASE_URL is required");
+    }
+    return databaseUrl;
 }
-const db = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$node$2d$postgres$2f$driver$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["drizzle"])(pool);
+function getOrCreatePool() {
+    if (!globalForDb.__arenaNextJsPostgresqlPool) {
+        globalForDb.__arenaNextJsPostgresqlPool = new __TURBOPACK__imported__module__$5b$externals$5d2f$pg__$5b$external$5d$__$28$pg$2c$__esm_import$2c$__$5b$project$5d2f$node_modules$2f$pg$29$__["Pool"]({
+            connectionString: getDatabaseUrl()
+        });
+    }
+    return globalForDb.__arenaNextJsPostgresqlPool;
+}
+function getOrCreateDb() {
+    if (!globalForDb.__arenaNextJsPostgresqlDb) {
+        globalForDb.__arenaNextJsPostgresqlDb = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$drizzle$2d$orm$2f$node$2d$postgres$2f$driver$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["drizzle"])(getOrCreatePool());
+    }
+    return globalForDb.__arenaNextJsPostgresqlDb;
+}
+const pool = new Proxy({}, {
+    get (_target, prop) {
+        if (prop === "then") return undefined;
+        const instance = getOrCreatePool();
+        const value = Reflect.get(instance, prop, instance);
+        return typeof value === "function" ? value.bind(instance) : value;
+    }
+});
+const db = new Proxy({}, {
+    get (_target, prop) {
+        if (prop === "then") return undefined;
+        const instance = getOrCreateDb();
+        const value = Reflect.get(instance, prop, instance);
+        return typeof value === "function" ? value.bind(instance) : value;
+    }
+});
 __turbopack_async_result__();
 } catch(e) { __turbopack_async_result__(e); } }, false);}),
 "[project]/src/db/schema.ts [app-route] (ecmascript)", ((__turbopack_context__) => {
@@ -534,7 +560,7 @@ async function setSessionCookie(session) {
     (await (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$headers$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["cookies"])()).set(SESSION_COOKIE, session.token, {
         httpOnly: true,
         sameSite: "lax",
-        secure: ("TURBOPACK compile-time value", "development") === "production",
+        secure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === "true" : ("TURBOPACK compile-time value", "development") === "production",
         path: "/",
         maxAge: SESSION_DURATION_SECONDS,
         expires: session.expiresAt

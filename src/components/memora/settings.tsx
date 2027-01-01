@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookMarked, Brain, Check, Cpu, Database, Download, Feather, Heart, Keyboard, LockKeyhole, Map, Save, Settings2, ShieldCheck, Sparkles, Target } from "lucide-react";
+import { BookMarked, Brain, Check, Cpu, Database, Download, Feather, Heart, Keyboard, LockKeyhole, LogOut, Map, Save, Settings2, ShieldCheck, Sparkles, Target } from "lucide-react";
 import { useMemora } from "./context";
 import { Badge, Button, Card, Field, Input } from "./ui";
 
 export function Settings() {
-  const { settings, updateSetting, entries, subjects, events, books, places, toast } = useMemora();
+  const { user, signOut, settings, updateSetting, entries, subjects, events, books, places, toast } = useMemora();
   const [name, setName] = useState(settings.displayName);
   const [goal, setGoal] = useState(settings.dailyWordGoal);
   const [engine, setEngine] = useState<string | null>(null);
@@ -45,6 +45,14 @@ export function Settings() {
 
     <div className="settings-grid">
       <div className="settings-main">
+        <Card>
+          <div className="settings-section-heading"><span className="settings-icon"><LockKeyhole size={20} /></span><div><h2>Account (optional)</h2><p>{!user || user.isGuest ? "Explore freely first. Sign in or create an account anytime to keep your journal across sessions." : `Signed in as ${user.email}.`}</p></div></div>
+          {!user || user.isGuest ? <div className="header-actions">
+            <Button onClick={() => window.dispatchEvent(new CustomEvent("memora-open-account", { detail: { mode: "register" } }))}>Create account</Button>
+            <Button variant="secondary" onClick={() => window.dispatchEvent(new CustomEvent("memora-open-account", { detail: { mode: "login" } }))}>Sign in</Button>
+          </div> : <Button variant="secondary" onClick={() => { void signOut().catch(() => toast("Could not sign out. Please try again.", "error")); }}><LogOut size={16} /> Sign out</Button>}
+        </Card>
+
         <Card>
           <div className="settings-section-heading"><span className="settings-icon"><Heart size={20} /></span><div><h2>Your writing space</h2><p>How Memora greets you and supports your ritual.</p></div></div>
           <div className="form-grid"><Field label="What should we call you?"><Input value={name} onChange={(event) => setName(event.target.value)} maxLength={50} /></Field><Field label="Daily word goal" hint="Between 25 and 5,000 words"><Input type="number" min={25} max={5000} value={goal} onChange={(event) => setGoal(Number(event.target.value))} /></Field></div>

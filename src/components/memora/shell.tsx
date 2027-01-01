@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { BookMarked, CalendarClock, CalendarDays, Feather, Flame, LayoutDashboard, LibraryBig, LogOut, Map, Menu, PenLine, Settings, Sparkles, X } from "lucide-react";
 import { useMemora, type View } from "./context";
-import { AccountDialog, AccountGate } from "./auth";
+import { AccountDialog } from "./auth";
 import { cn, dateKey, prettyDate } from "@/lib/utils";
 import { Dashboard } from "./dashboard";
 import { Journal } from "./journal";
@@ -34,8 +34,18 @@ function Shell() {
 
   useEffect(() => {
     const openSettings = () => setView("settings");
+    const openAccountEvent = (event: Event) => {
+      const mode = (event as CustomEvent<{ mode?: "login" | "register" }>).detail?.mode === "login" ? "login" : "register";
+      setAccountMode(mode);
+      setAccountOpen(true);
+      setMenuOpen(false);
+    };
     window.addEventListener("memora-open-settings", openSettings);
-    return () => window.removeEventListener("memora-open-settings", openSettings);
+    window.addEventListener("memora-open-account", openAccountEvent);
+    return () => {
+      window.removeEventListener("memora-open-settings", openSettings);
+      window.removeEventListener("memora-open-account", openAccountEvent);
+    };
   }, [setView]);
 
   function navigate(next: View) {
@@ -54,7 +64,8 @@ function Shell() {
     return <button className={cn("nav-item", view === item.id && "active")} onClick={() => navigate(item.id)}><Icon size={19} /><span>{item.label}</span>{item.id === "companion" && <small>AI</small>}</button>;
   }
 
-  const initials = user?.isGuest ? "G" : settings.displayName.split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase() || "ME";
+  const isGuestOrSignedOut = !user || user.isGuest;
+  const initials = isGuestOrSignedOut ? "G" : settings.displayName.split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase() || "ME";
 
   return <div className="app-shell">
     <aside className={cn("sidebar", menuOpen && "open")}>
@@ -62,9 +73,9 @@ function Shell() {
       <nav className="sidebar-nav"><p className="nav-label">Your space</p>{NAV.map((item) => <NavButton item={item} key={item.id} />)}<p className="nav-label discover-label">Discover & reflect</p>{DISCOVER_NAV.map((item) => <NavButton item={item} key={item.id} />)}</nav>
       <div className="sidebar-bottom">
         <div className="sidebar-streak"><span className="sidebar-flame"><Flame size={19} fill="currentColor" /></span><div><strong>{streak.current} day streak</strong><small>{streak.current ? "Your ritual is growing" : "Start with one page today"}</small></div></div>
-        {user?.isGuest ? <div className="guest-account-card">
+        {isGuestOrSignedOut ? <div className="guest-account-card">
           <strong>Exploring as a guest</strong>
-          <small>Your work stays private on this device for 30 days. Create an account to keep it with you.</small>
+          <small>{user ? "Your work stays private on this device for 30 days. Create an account to keep it with you." : "Take a look around first. Sign in or create an account whenever you are ready to save."}</small>
           <button className="guest-create-button" onClick={() => openAccount("register")}>Create account to save</button>
           <button className="guest-signin-button" onClick={() => openAccount("login")}>Already have an account? Sign in</button>
         </div> : <>
@@ -77,7 +88,7 @@ function Shell() {
 
     <div className="app-main">
       <header className="mobile-header"><button className="mobile-menu" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={22} /></button><button className="mobile-brand" onClick={() => navigate("today")}><Feather size={19} /> Memora</button><button className="mobile-streak" onClick={() => navigate("today")}><Flame size={16} fill="currentColor" /> {streak.current}</button></header>
-      <div className="desktop-utility"><span>{prettyDate(dateKey(), { weekday: "long", month: "long", day: "numeric" })}</span><span className="utility-divider" /><span className="private-label"><i /> {user?.isGuest ? "Exploring as a guest" : "Your space, your pace"}</span>{user?.isGuest && <button className="utility-account" onClick={() => openAccount("register")}>Create account to save</button>}<button className="utility-write" onClick={() => openNewEntry(dateKey())}><PenLine size={15} /> New page</button></div>
+      <div className="desktop-utility"><span>{prettyDate(dateKey(), { weekday: "long", month: "long", day: "numeric" })}</span><span className="utility-divider" /><span className="private-label"><i /> {isGuestOrSignedOut ? "Exploring as a guest" : "Your space, your pace"}</span>{isGuestOrSignedOut && <><button className="utility-account" onClick={() => openAccount("login")}>Sign in</button><button className="utility-account" onClick={() => openAccount("register")}>Create account</button></>}<button className="utility-write" onClick={() => openNewEntry(dateKey())}><PenLine size={15} /> New page</button></div>
       <main className="content-area">
         {loading ? <div className="app-loading"><div className="loading-brand"><Feather size={28} /></div><div className="loading-line wide" /><div className="loading-line" /><div className="loading-cards"><div /><div /><div /></div><p>Opening your quiet corner…</p></div> : <>{
           view === "today" ? <Dashboard /> :
@@ -98,7 +109,5 @@ function Shell() {
 }
 
 export function MemoraApp() {
-  const { user, authLoading } = useMemora();
-  if (authLoading) return <AccountGate />;
-  return user ? <Shell /> : <AccountGate />;
+  return <Shell />;
 }

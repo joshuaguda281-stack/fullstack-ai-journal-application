@@ -155,10 +155,11 @@ export function MemoraProvider({ children }: { children: ReactNode }) {
         if (result.user) await refresh();
         else setLoading(false);
       })
-      .catch((error) => {
+      .catch(() => {
         if (active) {
-          toast(error instanceof Error ? error.message : "Could not check your account", "error");
+          setUser(null);
           setLoading(false);
+          toast("Exploring in preview mode. Connect the database or sign in to save.", "error");
         }
       })
       .finally(() => { if (active) setAuthLoading(false); });
@@ -184,7 +185,6 @@ export function MemoraProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await request("/api/auth/logout", { method: "POST" });
-    const result = await request<{ user: AccountUser }>("/api/auth/me");
     setEntries([]);
     setSubjects([]);
     setEvents([]);
@@ -192,9 +192,15 @@ export function MemoraProvider({ children }: { children: ReactNode }) {
     setPlaces([]);
     setMessages([]);
     setSettings({ displayName: "Friend", dailyWordGoal: 250, aiEnabled: true, mapDefault: "" });
-    setUser(result.user);
-    setLoading(true);
-    await refresh();
+    setUser(null);
+    try {
+      const result = await request<{ user: AccountUser }>("/api/auth/me");
+      setUser(result.user);
+      setLoading(true);
+      await refresh();
+    } catch {
+      setLoading(false);
+    }
   }, [refresh]);
 
   const setView = useCallback((next: View) => {

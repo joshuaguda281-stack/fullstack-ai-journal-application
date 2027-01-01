@@ -24,7 +24,7 @@ export function AccountDialog({ open, onClose, initialMode }: {
     title={initialMode === "register" ? "Keep your Memora space" : "Sign in to Memora"}
     description={initialMode === "register" ? "Create an account to keep your guest activity private and available across sessions." : "Your guest activity will be added to your account when you sign in."}
   >
-    <AccountForm initialMode={initialMode} embedded onComplete={onClose} />
+    <AccountForm key={initialMode} initialMode={initialMode} embedded onComplete={onClose} />
   </Modal>;
 }
 
