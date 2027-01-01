@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.16)
+project(memora_insight_engine LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(lifeos_engine lifeos_engine.cpp)
+if(MSVC)
+  target_compile_options(lifeos_engine PRIVATE /O2)
+else()
+  target_compile_options(lifeos_engine PRIVATE -O2)
+endif()
