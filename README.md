@@ -68,6 +68,8 @@ psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0001_accounts_and_library
 
 In development, the app defaults to `postgresql://postgres:postgres@127.0.0.1:5432/app_db`, matching the Drizzle CLI configuration. Set `DATABASE_URL` to override it. Production requires `DATABASE_URL` to be set explicitly.
 
+For Render deployments using Supabase, create a Supabase project and set the service's `DATABASE_URL` environment variable to its PostgreSQL connection string. Use the Supabase session pooler if the direct connection is unavailable from Render, and keep `sslmode=require` in the URL. Do not commit the connection string. The Render Blueprint leaves `DATABASE_URL` unsynchronized so the secret can be supplied in the Render dashboard.
+
 ## Validation
 
 ```bash

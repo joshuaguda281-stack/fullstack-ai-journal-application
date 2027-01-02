@@ -21,7 +21,7 @@ const databaseUrl =
   process.env.DATABASE_URL ??
   (process.env.NODE_ENV === "production"
     ? undefined
-    : "postgresql://postgres:postgres@127.0.0.1:5432/app_db");
+    : "postgresql://postgres:postgres@127.0.0.1:5433/app_db");
 
 if (!databaseUrl) {
   console.error("DATABASE_URL is required to initialize the database.");
@@ -57,7 +57,9 @@ async function init() {
         if (attempt === maxAttempts) {
           throw error;
         }
-        console.warn(`Database not ready (attempt ${attempt}/${maxAttempts}): ${message}`);
+        console.warn(
+          `Database not ready (attempt ${attempt}/${maxAttempts}): ${message}`,
+        );
         await sleep(delayMs);
       }
     }

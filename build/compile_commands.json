@@ -1,0 +1,8 @@
+[
+{
+  "directory": "C:/Users/joshu/Downloads/fullstack-ai-journal-application/build",
+  "command": "C:\\Users\\joshu\\AppData\\Local\\Programs\\WinLibs\\mingw64\\bin\\g++.exe   -g -std=gnu++17 -O2 -o CMakeFiles\\lifeos_engine.dir\\lifeos_engine.cpp.obj -c C:\\Users\\joshu\\Downloads\\fullstack-ai-journal-application\\cpp\\lifeos_engine.cpp",
+  "file": "C:/Users/joshu/Downloads/fullstack-ai-journal-application/cpp/lifeos_engine.cpp",
+  "output": "CMakeFiles/lifeos_engine.dir/lifeos_engine.cpp.obj"
+}
+]
