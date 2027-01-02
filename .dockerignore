@@ -6,6 +6,7 @@ node_modules
 !.env.example
 *.log
 *.tsbuildinfo
+build
 cpp/build
 cpp/lifeos_engine
 cpp/lifeos_engine.exe
